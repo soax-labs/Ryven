@@ -610,7 +610,9 @@ namespace Bloxstrap
             var startInfo = new ProcessStartInfo()
             {
                 FileName = AppData.ExecutablePath,
-                Arguments = _launchCommandLine,
+                // An empty launch can be forwarded to the existing Player instead of opening a window.
+                Arguments = !IsStudioLaunch && App.Settings.Prop.MultiInstanceEnabled && string.IsNullOrWhiteSpace(_launchCommandLine)
+                    ? "-app" : _launchCommandLine,
                 WorkingDirectory = AppData.Directory
             };
 
