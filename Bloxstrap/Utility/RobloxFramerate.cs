@@ -10,11 +10,11 @@ namespace Bloxstrap.Utility
     /// </summary>
     public static class RobloxFramerate
     {
-        /// <summary>Roblox never runs faster than the monitor, so "no limit" means the fastest monitor's refresh rate</summary>
+        /// <summary>Legacy saved value for matching the fastest display</summary>
         public const int NoLimit = int.MaxValue;
 
         /// <summary>0 means leave Roblox's setting alone</summary>
-        public static readonly int[] Steps = { 0, 30, 60, 120, 144, 165, 240, 360, NoLimit };
+        public static readonly int[] Steps = { 0, NoLimit, 30, 60, 75, 90, 120, 144, 165, 180, 200, 240, 300, 360, 480, 500, 600, 750, 1000, 1500, 2000, 2500, 3000 };
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct DEVMODE
@@ -67,7 +67,7 @@ namespace Bloxstrap.Utility
 
         internal static void ApplyTo(string path, string previous, int globalCap, int? gameCap)
         {
-            int cap = gameCap ?? globalCap;
+            int cap = gameCap ?? (Steps.Contains(globalCap) ? globalCap : 0);
             bool pending = File.Exists(previous);
             if ((cap <= 0 && !pending) || !File.Exists(path))
                 return;

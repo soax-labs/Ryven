@@ -10,6 +10,12 @@ namespace Bloxstrap.UI.ViewModels.Settings
     {
         public WebEnvironment[] WebEnvironments => Enum.GetValues<WebEnvironment>();
 
+        public bool MultiInstanceEnabled
+        {
+            get => App.Settings.Prop.MultiInstanceEnabled;
+            set => App.Settings.Prop.MultiInstanceEnabled = value;
+        }
+
         public bool UpdateCheckingEnabled
         {
             get => App.Settings.Prop.CheckForUpdates;

@@ -1,4 +1,4 @@
-﻿<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.BloxstrapPage"
+<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.BloxstrapPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -17,6 +17,18 @@
     <StackPanel Margin="0,0,14,14">
         <TextBlock Margin="0,0,0,8" Text="{x:Static resources:Strings.Menu_Bloxstrap_Description}" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
+        <controls:OptionControl Header="Multi-instance" Description="Open multiple Roblox Player windows. Close all players before enabling. Updates and mod changes wait until all windows close.">
+            <ui:ToggleSwitch IsChecked="{Binding MultiInstanceEnabled, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <StackPanel Margin="0,10,0,12"><TextBlock FontWeight="SemiBold" Text="Roblox Player version"/><TextBlock TextWrapping="Wrap" Margin="0,4,0,8" Text="Save and relaunch to switch. Pinning pauses Player updates and may miss security fixes. Roblox can reject older builds. Choose Automatic to resume updates."/>
+            <StackPanel HorizontalAlignment="Left">
+                <ComboBox x:Name="Versions" Width="295" DisplayMemberPath="Value" SelectedValuePath="Key"
+                          AutomationProperties.Name="Roblox Player version" SelectionChanged="SelectVersion" />
+                <Button x:Name="Refresh" Margin="0,6,0,0" Click="RefreshVersions" Content="Load versions from WEAO" />
+                <TextBlock x:Name="VersionStatus" TextWrapping="Wrap" Width="295" />
+            </StackPanel>
+        </StackPanel>
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Description}">

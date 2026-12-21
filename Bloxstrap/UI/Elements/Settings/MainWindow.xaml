@@ -1,4 +1,4 @@
-﻿<base:WpfUiWindow x:Class="Bloxstrap.UI.Elements.Settings.MainWindow"
+<base:WpfUiWindow x:Class="Bloxstrap.UI.Elements.Settings.MainWindow"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -136,6 +136,7 @@
                         <ui:NavigationItem Content="Home" PageType="{x:Type pages:HomePage}" Icon="Home24" Tag="home" />
                         <ui:NavigationItem Content="Graphics" PageType="{x:Type pages:GraphicsPage}" Icon="Sparkle24" Tag="graphics" />
                         <ui:NavigationItem Content="Library" PageType="{x:Type pages:LibraryPage}" Icon="Library24" Tag="library" />
+                        <ui:NavigationItem Content="Instances" PageType="{x:Type pages:InstancesPage}" Icon="Window24" Tag="instances" />
                         <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Mods_Title}" PageType="{x:Type pages:ModsPage}" Icon="WrenchScrewdriver24" Tag="mods" />
                         <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Appearance_Title}" PageType="{x:Type pages:AppearancePage}" Icon="PaintBrush24" Tag="appearance" />
                         <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Integrations_Title}" PageType="{x:Type pages:IntegrationsPage}" Icon="PlugConnected24" Tag="integrations" />

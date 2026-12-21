@@ -103,10 +103,10 @@
             </StackPanel>
         </controls:OptionControl>
 
-        <controls:OptionControl Header="Frame rate limit" Description="The most frames per second Roblox will run at. Higher is smoother if your PC and monitor can keep up. No limit runs at your monitor's top refresh rate, the most Roblox allows. Ryven applies this every time Roblox opens and closes, so it overrides the in-game Maximum Frame Rate option.">
+        <controls:OptionControl Header="FPS target" Description="Ryven requests this cap when Roblox opens and closes. Display uses your fastest monitor. Targets above 240 FPS are experimental and may be ignored. Choose Roblox&apos;s setting to stop overriding it.">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Margin="0,0,12,0" MinWidth="100" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding FramerateText}" />
-                <Slider Width="200" Minimum="0" Maximum="{Binding FramerateMaxStep, Mode=OneTime}" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding FramerateStep, Mode=TwoWay}" />
+                <Slider AutomationProperties.Name="Requested FPS cap" AutomationProperties.HelpText="{Binding FramerateText}" SmallChange="1" LargeChange="1" IsMoveToPointEnabled="True" Width="200" Minimum="0" Maximum="{Binding FramerateMaxStep, Mode=OneTime}" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding FramerateStep, Mode=TwoWay}" />
             </StackPanel>
         </controls:OptionControl>
 

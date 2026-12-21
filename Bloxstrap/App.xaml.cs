@@ -213,6 +213,12 @@ namespace Bloxstrap
             // Only the standalone executable owns installation, registry and launch operations.
             if (Assembly.GetEntryAssembly() != typeof(App).Assembly)
                 return;
+            if (e.Args.Length == 1 && e.Args[0] == Utility.MultiInstance.Argument)
+            {
+                Utility.MultiInstance.Hold();
+                Environment.Exit(0);
+                return;
+            }
 
             const string LOG_IDENT = "App::OnStartup";
 

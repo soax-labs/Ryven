@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 
 namespace Bloxstrap.Models.Persistable
 {
@@ -13,6 +13,8 @@ namespace Bloxstrap.Models.Persistable
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool DeveloperMode { get; set; } = false;
         public bool CheckForUpdates { get; set; } = true;
+        public bool MultiInstanceEnabled { get; set; }
+
         public bool ConfirmLaunches { get; set; } = false;
         public string Locale { get; set; } = "nil";
         public bool UseFastFlagManager { get; set; } = true;
@@ -53,6 +55,9 @@ namespace Bloxstrap.Models.Persistable
         public Bloxstrap.Models.APIs.Library.LibraryTheme? LauncherTheme { get; set; } = null;
 
         /// <summary>Roblox frame rate cap written before each launch. 0 leaves Roblox's own setting alone.</summary>
+        public string PlayerVersionPin { get; set; } = "";
+        public List<string> PlayerVersionHistory { get; set; } = new();
+
         public int FramerateCap { get; set; } = 0;
 
         private ObservableCollection<GameProfile> _games = new();

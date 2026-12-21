@@ -246,6 +246,20 @@ namespace Bloxstrap
                 AppData.DistributionStateManager.Load();
             }
 
+            if (!IsStudioLaunch && App.Settings.Prop.MultiInstanceEnabled && Utility.MultiInstance.Running())
+            {
+                if (!App.LaunchSettings.NoLaunchFlag.Active && !_cancelTokenSource.IsCancellationRequested)
+                {
+                    if (File.Exists(AppData.ExecutablePath))
+                        StartRoblox();
+                    else
+                        Frontend.ShowMessageBox("Close all Roblox windows before repairing Player.", MessageBoxImage.Warning);
+                }
+                await mutex.ReleaseAsync();
+                Dialog?.CloseBootstrapper();
+                return;
+            }
+
             await SafeGetLatestVersionInfo();
 
             CleanupVersionsFolder(); // cleanup after background updater
@@ -439,6 +453,13 @@ namespace Bloxstrap
 
                 newVersionGuid = clientVersion.VersionGuid;
                 newVersion = Utilities.ParseVersionSafe(clientVersion.Version);
+
+                var pin = App.Settings.Prop.PlayerVersionPin;
+                if (!IsStudioLaunch && Utility.PlayerVersions.Valid(pin) && pin != newVersionGuid)
+                {
+                    newVersionGuid = pin;
+                    newVersion = null;
+                }
             }
             else
             {
@@ -449,17 +470,15 @@ namespace Bloxstrap
 
             if (newVersionGuid != _latestVersionGuid)
             {
+                string url = Deployment.GetLocation($"/{newVersionGuid}-rbxPkgManifest.txt");
+                var manifest = new PackageManifest(await App.HttpClient.GetStringAsync(url));
+                if (!IsStudioLaunch && !manifest.Exists(p => p.Name == "RobloxApp.zip"))
+                    throw new InvalidDataException("Player build unavailable. Select Automatic in Ryven settings.");
+
+                _versionPackageManifest = manifest;
                 _latestVersionGuid = newVersionGuid!;
                 _latestVersion = newVersion;
-
                 _latestVersionDirectory = Path.Combine(Paths.Versions, _latestVersionGuid);
-
-                string pkgManifestUrl = Deployment.GetLocation($"/{_latestVersionGuid}-rbxPkgManifest.txt");
-                var pkgManifestData = await App.HttpClient.GetStringAsync(pkgManifestUrl);
-
-                _versionPackageManifest = new(pkgManifestData);
-                if (App.LaunchSettings.PreviousPlayerFlag.Active && !_versionPackageManifest.Exists(p => p.Name == "RobloxApp.zip"))
-                    throw new InvalidDataException("Roblox no longer offers this Player build.");
             }
 
             // this can happen if version is set through arguments
@@ -578,7 +597,15 @@ namespace Bloxstrap
             SetStatus(Strings.Bootstrapper_Status_Starting);
 
             if (!IsStudioLaunch)
-                Bloxstrap.Utility.RobloxFramerate.Apply(_gameProfile?.FramerateCap);
+            {
+                if (App.Settings.Prop.MultiInstanceEnabled && !Utility.MultiInstance.Prepare())
+                {
+                    Frontend.ShowMessageBox("Close all Roblox windows and launch again through Ryven to start multi-instance mode.", MessageBoxImage.Warning);
+                    return;
+                }
+                if (!App.Settings.Prop.MultiInstanceEnabled || !Utility.MultiInstance.Running())
+                    Bloxstrap.Utility.RobloxFramerate.Apply(_gameProfile?.FramerateCap);
+            }
 
             var startInfo = new ProcessStartInfo()
             {

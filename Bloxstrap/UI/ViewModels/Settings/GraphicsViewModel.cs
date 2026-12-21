@@ -217,8 +217,8 @@ namespace Bloxstrap.UI.ViewModels.Settings
         public string FramerateText => App.Settings.Prop.FramerateCap switch
         {
             <= 0 => "Roblox's setting",
-            Bloxstrap.Utility.RobloxFramerate.NoLimit => $"No limit ({Bloxstrap.Utility.RobloxFramerate.GetMaxRefreshRate()} FPS)",
-            int cap => $"{cap} FPS"
+            Bloxstrap.Utility.RobloxFramerate.NoLimit => $"Display ({Bloxstrap.Utility.RobloxFramerate.GetMaxRefreshRate()} FPS)",
+            int cap => $"{cap:N0} FPS"
         };
 
         public bool GraySky
