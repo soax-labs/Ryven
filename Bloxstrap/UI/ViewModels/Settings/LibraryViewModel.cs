@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
@@ -145,6 +145,8 @@ namespace Bloxstrap.UI.ViewModels.Settings
             {
                 AddLocalCursor(Cursors, _cursorTask, RyvenLibrary.ArrowCursor);
                 AddLocalCursor(ShiftLockCursors, _shiftLockTask, RyvenLibrary.ShiftLockCursor);
+                AddCursors(CursorPicks.All, Cursors, _cursorTask, RyvenLibrary.ArrowCursor);
+                AddCursors(CursorPicks.All, ShiftLockCursors, _shiftLockTask, RyvenLibrary.ShiftLockCursor);
                 Populate(await RyvenLibrary.GetIndex());
                 SetStatus("");
             }
@@ -153,7 +155,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
                 App.Logger.WriteException(LOG_IDENT, ex);
                 // Roll back a partial catalog while preserving any local imports made offline.
                 foreach (var items in new[] { Cursors, ShiftLockCursors, Themes, Fonts })
-                    foreach (var item in items.Where(x => !RyvenLibrary.IsLocal(x.Id)).ToList())
+                    foreach (var item in items.Where(x => !RyvenLibrary.IsLocal(x.Id) && !CursorPicks.All.Any(p => p.Id == x.Id)).ToList())
                         items.Remove(item);
 
                 SetStatus("Couldn't load the library. Check your connection and try again.", failed: true);
@@ -219,11 +221,12 @@ namespace Bloxstrap.UI.ViewModels.Settings
             foreach (var cursor in cursors.Where(x => !RyvenLibrary.IsLocal(x.Id)))
             {
                 LibraryItemViewModel item = null!;
+                if (items.Any(existing => existing.Id == cursor.Id)) continue;
                 item = new LibraryItemViewModel(kind.Folder, cursor.Id)
                 {
                     Name = cursor.Name,
                     Author = cursor.Author,
-                    PreviewUrl = RyvenLibrary.PreviewUrl(cursor.Preview),
+                    PreviewUrl = CursorPicks.All.Contains(cursor) ? cursor.Preview : RyvenLibrary.PreviewUrl(cursor.Preview),
                     IsSelected = cursor.Id == task.NewState,
                     ToggleCommand = new AsyncRelayCommand(() => ToggleCursor(cursor, item, items, task, kind))
                 };

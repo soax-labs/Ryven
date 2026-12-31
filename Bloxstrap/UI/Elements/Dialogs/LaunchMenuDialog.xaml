@@ -11,11 +11,11 @@
         xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
         mc:Ignorable="d"
         Title="Ryven"
-        MinWidth="0"
-        MinHeight="0"
+        MinWidth="536"
+        MinHeight="498"
+        Width="536"
         Height="498"
-        SizeToContent="Width"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         Background="{DynamicResource RyvenWindowBackgroundBrush}"
         WindowBackdropType="None"
         ExtendsContentIntoTitleBar="True"
@@ -36,7 +36,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Tile" Padding="14,14" CornerRadius="14" BorderThickness="1"
+                        <Border x:Name="Tile" Padding="10,10" CornerRadius="11" BorderThickness="1"
                                 Background="{DynamicResource RyvenChipBrush}" BorderBrush="{DynamicResource RyvenChipBorderBrush}">
                             <ContentPresenter/>
                         </Border>
@@ -56,52 +56,52 @@
 
     <Grid Background="{DynamicResource RyvenWindowBackgroundBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <ui:TitleBar Grid.ColumnSpan="2" VerticalAlignment="Top" Panel.ZIndex="5" Padding="8" ShowMinimize="False" ShowMaximize="False" Title="Ryven" Icon="pack://application:,,,/App.ico" CanMaximize="False" KeyboardNavigation.TabNavigation="None" />
+        <ui:TitleBar Grid.ColumnSpan="2" VerticalAlignment="Top" Panel.ZIndex="5" Padding="8" ShowMinimize="True" ShowMaximize="True" UseSnapLayout="True" Title="Ryven" Icon="pack://application:,,,/App.ico" CanMaximize="True" KeyboardNavigation.TabNavigation="None" />
 
         <!-- launcher -->
-        <Grid Grid.Column="0" Width="536" Background="{DynamicResource RyvenWindowBackgroundBrush}">
+        <Grid Grid.Column="0" Background="{DynamicResource RyvenWindowBackgroundBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="32" />
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
 
 
-            <Grid Grid.Row="1" Margin="20,5,20,12" Height="204">
+            <Grid Grid.Row="1" Margin="20,5,20,12">
                 <controls:Horizon IsHitTestVisible="False"/>
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="24,0,0,0">
                     <Image Width="164" HorizontalAlignment="Left" Source="pack://application:,,,/Resources/WordmarkDark.png" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock x:Name="Profile" Foreground="#EEE8FF" Margin="1,9,0,18" FontSize="13"/>
-                    <Button Style="{StaticResource PlayAction}" Command="{Binding LaunchRobloxCommand}" Content="Play Roblox"/>
+                    <TextBlock x:Name="Profile" Foreground="#EEE8FF" Margin="1,12,0,23" MaxWidth="220" TextTrimming="CharacterEllipsis" FontSize="13"/>
+                    <Button Style="{StaticResource PlayAction}" MouseEnter="TileHover" MouseLeave="TileHover" Command="{Binding LaunchRobloxCommand}" Content="Play Roblox"/>
                 </StackPanel>
             </Grid>
             <StackPanel Grid.Row="2" Margin="20,0">
-                <Grid Height="94">
+                <Grid Height="64">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/>
                     </Grid.ColumnDefinitions>
                     <Button Style="{StaticResource Quick}" Command="{Binding LaunchRobloxStudioCommand}" AutomationProperties.Name="Launch Roblox Studio">
-                        <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Image HorizontalAlignment="Left" Width="24" Height="24" Source="pack://application:,,,/Resources/RobloxStudio.png" RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <TextBlock Text="Open Studio" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
+                            <TextBlock Text="Studio" FontWeight="SemiBold" FontSize="14" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource Quick}" Grid.Column="2" Command="{Binding FindServerCommand}" AutomationProperties.Name="Find a server by ping">
-                        <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon HorizontalAlignment="Left" Symbol="Globe24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
-                            <TextBlock Text="Find server" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
+                            <TextBlock Text="Servers" FontWeight="SemiBold" FontSize="14" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Grid.Column="4" Style="{StaticResource Quick}" Command="{Binding LaunchSettingsCommand}" AutomationProperties.Name="Dashboard and settings">
-                        <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon HorizontalAlignment="Left" Symbol="Settings24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
-                            <TextBlock Text="Settings" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,0"/>
+                            <TextBlock Text="Dashboard" FontWeight="SemiBold" FontSize="14" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -124,7 +124,7 @@
                         <DockPanel x:Name="Empty" Visibility="Collapsed" MinHeight="50">
                             <ui:Button DockPanel.Dock="Right" Content="Set up" Command="{Binding LaunchSettingsCommand}" VerticalAlignment="Center"/>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="My games" FontWeight="SemiBold" FontSize="15"/>
+                                <TextBlock Text="Game shortcuts" FontWeight="SemiBold" FontSize="15"/>
                                 <TextBlock Text="Link a game to a graphics preset for one-click play." TextWrapping="Wrap" Margin="0,3,8,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                             </StackPanel>
                         </DockPanel>
@@ -226,5 +226,6 @@
                 </ItemsControl>
             </ScrollViewer>
         </DockPanel>
+        <controls:NewYear x:Name="Celebration" Tag="compact" Grid.ColumnSpan="2" Panel.ZIndex="7"/>
     </Grid>
 </base:WpfUiWindow>

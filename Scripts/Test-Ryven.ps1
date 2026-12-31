@@ -3,6 +3,14 @@ param([string]$AssemblyPath = "$PSScriptRoot/../Bloxstrap/bin/Release/net10.0-wi
 $ErrorActionPreference='Stop'
 $assembly=[Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $AssemblyPath).Path)
 $lib=$assembly.GetType('Bloxstrap.Utility.RyvenLibrary',$true)
+$picks=$assembly.GetType('Bloxstrap.Utility.CursorPicks',$true).GetField('All','NonPublic,Static').GetValue($null)
+if(($picks.Id | Sort-Object -Unique).Count -ne $picks.Count){throw 'Duplicate curated cursor IDs'}
+foreach($pick in $picks){
+ if($pick.Id -match '^dev-([0-9]+)$'){
+  if($pick.Preview -ne "https://cursors.dev/cursor-image/$($Matches[1]).png"){throw "Unexpected preview for $($pick.Id)"}
+ }elseif($pick.Id -notmatch '^orbit-[a-z]+$'){throw "Unknown cursor ID $($pick.Id)"}
+}
+"Checked $($picks.Count) curated cursor IDs"
 $opts=$lib.GetNestedType("CursorOptions","NonPublic")
 $render=$lib.GetMethod("RenderCursor",[Reflection.BindingFlags]"Static,NonPublic")
 $src=[Drawing.Bitmap]::new(4,4)
@@ -235,3 +243,59 @@ $feed='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Ryven test</title
 $items=($assembly.GetType("Bloxstrap.Models.NewsItem"))::Parse($feed)
 if(!$items[0].Expanded -or $items[0].Highlights -notmatch 'New controls' -or $items[0].Highlights -match 'Skip this|Long text'){throw 'highlights'}
 'Release note extraction passed'
+$multi=[Bloxstrap.LaunchSettings]::new([string[]]@('-player','-multi'))
+if(!$multi.MultiEnabled -or $multi.RobloxLaunchMode.ToString() -ne 'Player'){throw 'multi-instance launch'}
+$link='roblox://experiences/start?placeId=12345'
+$join=[Bloxstrap.LaunchSettings]::new([string[]]@($link,'-multi'))
+if(!$join.MultiEnabled -or $join.RobloxLaunchArgs -ne $link){throw 'launch link changed'}
+$versions=$assembly.GetType('Bloxstrap.Utility.PlayerVersions',$true)
+if(!$versions::Valid('version-0123456789abcdef')){throw 'valid Player build'}
+foreach($bad in @('version-123','../version-0123456789abcdef','version-0123456789abcdef/extra','')){
+ if($versions::Valid($bad)){throw 'invalid Player build'}
+}
+$steps=[Bloxstrap.Utility.RobloxFramerate]::Steps
+if($steps[-1] -ne 3000 -or $steps[0] -ne 0 -or ($steps|Sort-Object -Unique).Count -ne 23){throw 'FPS presets'}
+$player=$assembly.GetType('Bloxstrap.Utility.PlayerInstance',$true)
+$tile=$player.GetMethod('Tile',[Reflection.BindingFlags]'Static,NonPublic')
+$portrait=[Drawing.Rectangle]::new(0,0,1080,1920)
+if($tile.Invoke($null,@($portrait,1,2)).Top -ne 960){throw 'portrait tiling'}
+$area=[Drawing.Rectangle]::new(-1920,0,1920,1040)
+foreach($count in 1..8){
+ $tiles=@()
+ $pixels=0
+ for($i=0;$i -lt $count;$i++){
+  $box=$tile.Invoke($null,@($area,$i,$count))
+  if(!$area.Contains($box)){throw 'tile outside display'}
+  foreach($old in $tiles){if($old.IntersectsWith($box)){throw 'overlapping windows'}}
+  $tiles+=$box
+  $pixels+=$box.Width*$box.Height
+ }
+ if($pixels -ne $area.Width*$area.Height){throw 'unused display area'}
+}
+$stale=[Activator]::CreateInstance($player,@([int]$PID,[datetime]::MinValue,'stale'))
+if($stale.RequestClose()){throw 'stale window selection'}
+$asset=[GithubReleaseAsset]::new()
+$installer=Join-Path $root 'test-update.bin'
+[IO.File]::WriteAllText($installer,'verified')
+if($asset.Matches($installer)){throw 'missing digest'}
+$asset.Digest='sha256:'+(Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+if(!$asset.Matches($installer)){throw 'valid digest rejected'}
+[IO.File]::AppendAllText($installer,'changed')
+if($asset.Matches($installer)){throw 'damaged update accepted'}
+'Player launch arguments, build IDs, FPS presets, window tiling, stale selection and update verification passed'
+$target=$assembly.GetType('Bloxstrap.UI.Elements.Controls.NewYear').GetMethod('Target',[Reflection.BindingFlags]'Static,NonPublic')
+foreach($year in @(2027,2028,2029)){
+ $midnight=[DateTimeOffset]::new([datetime]::new($year,1,1,0,0,0,[DateTimeKind]::Local))
+ foreach($seconds in @(-10,0,9,86399)){
+  if($target.Invoke($null,@($midnight.AddSeconds($seconds))) -ne $midnight){throw 'local New Year rollover'}
+ }
+ if($target.Invoke($null,@($midnight.AddDays(2))).Year -ne $year+1){throw 'next New Year'}
+}
+'Local New Year checks passed'
+$cue=$assembly.GetType('Bloxstrap.UI.Elements.Controls.NewYear').GetMethod('SoundFrom',[Reflection.BindingFlags]'Static,NonPublic')
+foreach($second in @(0,10,17,21)){
+ $clip=$cue.Invoke($null,@([double]$second))
+ if($clip.Length -ne (44+(22-$second)*128000) -or [BitConverter]::ToInt32($clip.GetBuffer(),40) -ne $clip.Length-44){throw 'midnight sound cue misaligned'}
+ $clip.Dispose()
+}
+'Countdown, fireworks and closing audio offsets passed'

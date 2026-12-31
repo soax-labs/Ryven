@@ -13,6 +13,18 @@ public partial class HomePage
 
     private void Refresh(object sender, RoutedEventArgs e)
     {
+        if (SystemParameters.ClientAreaAnimation && !App.Settings.Prop.ReduceMotion)
+        {
+            for (int i = 0; i < Actions.Children.Count; i++)
+            {
+                var fade = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+                    { FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop };
+                fade.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(0, TimeSpan.Zero));
+                fade.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(0, TimeSpan.FromMilliseconds(i * 55)));
+                fade.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(260 + i * 55)));
+                Actions.Children[i].BeginAnimation(OpacityProperty, fade);
+            }
+        }
         var settings = App.Settings.Prop;
         Games.ItemsSource = settings.Games;
         Presets.ItemsSource = settings.GraphicsPresets;
@@ -21,7 +33,7 @@ public partial class HomePage
         Motion.IsChecked = settings.ReduceMotion;
         var fps = settings.FramerateCap switch
         {
-            0 => "Roblox frame rate",
+            0 => "Auto FPS",
             RobloxFramerate.NoLimit => "Display refresh rate",
             var value => $"{value} FPS"
         };
@@ -39,7 +51,7 @@ public partial class HomePage
         Add.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
         First.Content = presets ? "+  Add game" : "Create preset";
         EmptyTip.Text = presets ? "Add a game and choose its graphics preset for one-click play."
-            : "Save a graphics preset, then link it to a game for one-click play.";
+            : "Create a graphics preset, then link a game to launch it from Home.";
     }
 
     private void Notice(string text)
@@ -71,12 +83,15 @@ public partial class HomePage
         LandscapeView.Refresh();
     }
     private void Graphics(object sender, RoutedEventArgs e) => OwnerWindow.Navigate(typeof(GraphicsPage));
+    private void Instances(object sender, RoutedEventArgs e) => OwnerWindow.Navigate(typeof(InstancesPage));
     private void Library(object sender, RoutedEventArgs e) => OwnerWindow.Navigate(typeof(LibraryPage));
     private void Diagnostics(object sender, RoutedEventArgs e) => OwnerWindow.Navigate(typeof(DiagnosticsPage));
     private void Servers(object sender, RoutedEventArgs e) => new ServerBrowserDialog { Owner = OwnerWindow }.ShowDialog();
 
     private void Launch(string args)
     {
+        if (App.Settings.Prop.MultiInstanceEnabled && args != "-studio")
+            args += " -multi";
         try { Process.Start(Paths.Process, args); }
         catch (Exception ex) { Notice($"Could not launch. {ex.Message}"); }
     }

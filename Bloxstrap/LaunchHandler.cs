@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -203,15 +203,100 @@ namespace Bloxstrap
             }
         }
 
-        public static void LaunchMenu()
+        public static async void LaunchMenu()
         {
             SplashWindow.ShowOnce();
             UI.Elements.Dialogs.DiscordInviteDialog.ShowOnce();
+
+            while (true)
+            {
+                var games = App.Settings.Prop.Games.ToArray();
+                int action = await ShowHome(games);
+                switch (action)
+                {
+                    case 0: ProcessNextAction(NextAction.Terminate); return;
+                    case 10: ProcessNextAction(NextAction.LaunchRoblox); return;
+                    case 11: ProcessNextAction(NextAction.LaunchRobloxStudio); return;
+                    case 12: ProcessNextAction(NextAction.LaunchSettings); return;
+                    case 13:
+                        if (new ServerBrowserDialog().ShowDialog() != true) continue;
+                        ProcessNextAction(NextAction.Terminate);
+                        return;
+                    case >= 100 when (action - 100) / 2 < games.Length:
+                        var game = games[(action - 100) / 2];
+                        if (action % 2 == 1)
+                        {
+                            if (new ServerBrowserDialog(game.PlaceId).ShowDialog() != true) continue;
+                        }
+                        else
+                        {
+                            try { Process.Start(Paths.Process, $"roblox://experiences/start?placeId={game.PlaceId}"); }
+                            catch (Exception ex) { Frontend.ShowMessageBox(ex.Message, MessageBoxImage.Warning); continue; }
+                        }
+                        ProcessNextAction(NextAction.Terminate);
+                        return;
+                }
+                break;
+            }
 
             var dialog = new LaunchMenuDialog();
             dialog.ShowDialog();
 
             ProcessNextAction(dialog.CloseAction);
+        }
+
+        private static async Task<int> ShowHome(GameProfile[] games)
+        {
+            DirectoryInfo? folder = null;
+            try
+            {
+                var settings = App.Settings.Prop;
+                folder = Directory.CreateTempSubdirectory("Ryven-");
+                var path = Path.Combine(folder.FullName, "ryven-home.exe");
+                using var binary = typeof(LaunchHandler).Assembly.GetManifestResourceStream("Ryven.Home.exe")
+                    ?? throw new InvalidDataException("Missing Rust launcher");
+                using (var file = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    binary.CopyTo(file);
+
+                var start = new ProcessStartInfo(path)
+                {
+                    UseShellExecute = false,
+                    RedirectStandardInput = true,
+                    StandardInputEncoding = new System.Text.UTF8Encoding(false)
+                };
+                if (settings.ReduceMotion || !SystemParameters.ClientAreaAnimation)
+                    start.ArgumentList.Add("--still");
+                using var home = Process.Start(start) ?? throw new InvalidOperationException("Cannot start Rust launcher");
+                using (var input = home.StandardInput)
+                {
+                    static string Line(string value) => value.ReplaceLineEndings(" ");
+                    var fps = settings.FramerateCap switch
+                    {
+                        0 => "Auto FPS",
+                        Utility.RobloxFramerate.NoLimit => "Display refresh rate",
+                        var cap => $"{cap} FPS"
+                    };
+                    var profile = settings.UseFastFlagManager ? GraphicsProfiles.GetActive()?.Name ?? "Custom" : "Overrides off";
+                    input.WriteLine($"{Line(profile)}   ·   {fps}");
+                    foreach (var game in games)
+                        input.WriteLine(Line(game.Label));
+                }
+                await home.WaitForExitAsync();
+                return home.ExitCode;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("RustHome", ex);
+                return 14;
+            }
+            finally
+            {
+                if (folder != null)
+                {
+                    try { File.Delete(Path.Combine(folder.FullName, "ryven-home.exe")); folder.Delete(); }
+                    catch (Exception ex) { App.Logger.WriteException("RustHome cleanup", ex); }
+                }
+            }
         }
 
         public static void LaunchRoblox(LaunchMode launchMode)
@@ -231,7 +316,7 @@ namespace Bloxstrap
                 App.Terminate(ErrorCode.ERROR_FILE_NOT_FOUND);
             }
 
-            if (App.Settings.Prop.ConfirmLaunches && !App.Settings.Prop.MultiInstanceEnabled && launchMode != LaunchMode.Studio && Mutex.TryOpenExisting("ROBLOX_singletonMutex", out var _))
+            if (App.Settings.Prop.ConfirmLaunches && !App.LaunchSettings.MultiEnabled && launchMode != LaunchMode.Studio && Mutex.TryOpenExisting("ROBLOX_singletonMutex", out var _))
             {
                 // this currently doesn't work very well since it relies on checking the existence of the singleton mutex
                 // which often hangs around for a few seconds after the window closes

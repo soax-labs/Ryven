@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -129,6 +129,17 @@ namespace Bloxstrap.UI.Elements.Settings.Pages
         {
             LibrarySearch.Focus();
             LibrarySearch.SelectAll();
+        }
+
+        private void PickStyle(object sender, RoutedEventArgs e)
+        {
+            _refreshing = true;
+            if (Category.SelectedIndex != 2)
+                Category.SelectedIndex = 1;
+            Scope.SelectedIndex = 0;
+            LibrarySearch.Text = (string)((FrameworkElement)sender).Tag;
+            _refreshing = false;
+            FilterChanged(sender, e);
         }
 
         private void ResetSearch(object sender, RoutedEventArgs e)

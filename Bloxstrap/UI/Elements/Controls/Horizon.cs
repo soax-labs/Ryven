@@ -4,16 +4,12 @@ using System.Windows.Media.Animation;
 
 namespace Bloxstrap.UI.Elements.Controls;
 
-/// <summary>Scalable twilight landscape shared by Home and the quick launcher.</summary>
 public sealed class Horizon : FrameworkElement
 {
-    private static readonly Dictionary<int, DrawingGroup> Scenes = new();
-    private readonly TranslateTransform _meteor = new();
-    private readonly TranslateTransform _drift = new();
-    private readonly SolidColorBrush _stars = new(Colors.White) { Opacity = .65 };
-    private readonly SolidColorBrush _sparkle = new(Color.FromRgb(255, 235, 200)) { Opacity = .45 };
-
-    public double CornerRadius { get; set; } = 18;
+    private static readonly ImageSource Orbit = Bloxstrap.UI.Utility.Motion.Raster(DrawOrbit(), 920, 460, 565, 230, 2);
+    private readonly TranslateTransform _float = new();
+    private readonly TranslateTransform _meteor = new(0,-230);
+    public double CornerRadius { get; set; } = 16;
 
     public Horizon()
     {
@@ -23,200 +19,121 @@ public sealed class Horizon : FrameworkElement
 
     private void Stop()
     {
-        _stars.BeginAnimation(Brush.OpacityProperty, null);
-        _sparkle.BeginAnimation(Brush.OpacityProperty, null);
-        _meteor.BeginAnimation(TranslateTransform.XProperty, null);
-        _drift.BeginAnimation(TranslateTransform.XProperty, null);
+        _float.BeginAnimation(TranslateTransform.YProperty, null);
+        _meteor.BeginAnimation(TranslateTransform.YProperty, null);
     }
 
     public void Refresh()
     {
         Stop();
-        InvalidateVisual();
-        if (!SystemParameters.ClientAreaAnimation || App.Settings.Prop.ReduceMotion || !IsLoaded)
-            return;
-        static DoubleAnimation Breathe(double a, double b, double seconds) =>
-            new(a, b, TimeSpan.FromSeconds(seconds))
+        if (IsLoaded && SystemParameters.ClientAreaAnimation && !App.Settings.Prop.ReduceMotion)
+        {
+            var streak = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever };
+            streak.KeyFrames.Add(new DiscreteDoubleKeyFrame(-230,TimeSpan.FromSeconds(2)));
+            streak.KeyFrames.Add(new LinearDoubleKeyFrame(400,TimeSpan.FromSeconds(3.4)));
+            streak.KeyFrames.Add(new DiscreteDoubleKeyFrame(400,TimeSpan.FromSeconds(12)));
+            _meteor.BeginAnimation(TranslateTransform.YProperty, streak);
+            _float.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, -5, TimeSpan.FromSeconds(6))
             {
                 AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-            };
-        _stars.BeginAnimation(Brush.OpacityProperty, Breathe(.12, .98, 2.4));
-        _sparkle.BeginAnimation(Brush.OpacityProperty, Breathe(.18, .78, 1.7));
-        _drift.BeginAnimation(TranslateTransform.XProperty, Breathe(-8, 9, 6));
-        var sweep = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever };
-        sweep.KeyFrames.Add(new LinearDoubleKeyFrame(0, TimeSpan.FromSeconds(.4)));
-        sweep.KeyFrames.Add(new LinearDoubleKeyFrame(-450, TimeSpan.FromSeconds(1.95)));
-        sweep.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, TimeSpan.FromSeconds(1.96)));
-        sweep.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, TimeSpan.FromSeconds(11)));
-        _meteor.BeginAnimation(TranslateTransform.XProperty, sweep);
+            });
+        }
     }
 
-    private static Color ColorOf(string hex) => (Color)ColorConverter.ConvertFromString("#" + hex);
-    private static SolidColorBrush Ink(string hex) => new(ColorOf(hex));
+    private static Color Tint(string hex) => (Color)ColorConverter.ConvertFromString("#" + hex);
 
-
-    protected override void OnRender(DrawingContext dc)
+    private static DrawingGroup DrawOrbit()
     {
-        base.OnRender(dc);
-        dc.PushClip(new RectangleGeometry(new Rect(RenderSize), CornerRadius, CornerRadius));
-        double scale = ActualHeight / 224;
-        // Extend the dark left edge on ultrawide windows. Keep the sun and lake in frame.
-        dc.DrawRectangle(Ink("100F26"), null, new Rect(RenderSize));
-        if (scale <= 0)
-        {
-            dc.Pop();
-            return;
-        }
-        double width = Math.Max(ActualWidth, 800 * scale);
-        // Cache a bounded set of aspect ratios instead of rebuilding the forest on every resize.
-        int aspect = (int)Math.Clamp(Math.Round(width / (800 * scale) * 12), 12, 36);
-        double origin = ActualWidth - width;
-        dc.PushTransform(new TranslateTransform(origin, 0));
-        dc.PushTransform(new ScaleTransform(width / 800, scale));
-        int palette = Math.Clamp(App.Settings.Prop.Landscape, 0, 4);
-        int key = palette * 100 + aspect;
-        if (!Scenes.TryGetValue(key, out var scene))
-        {
-            if (Scenes.Count >= 12)
-                Scenes.Clear();
-            Scenes[key] = scene = DrawScene(palette, aspect / 12d);
-        }
-        dc.PushClip(new RectangleGeometry(new Rect(0, 0, 800, 224)));
-        dc.DrawDrawing(scene);
-        dc.Pop();
-        foreach (var p in new[] { new Point(463, 33), new Point(521, 56), new Point(717, 38), new Point(762, 63), new Point(572, 22) })
-        {
-            dc.DrawEllipse(_stars, null, p, .65, 3.6);
-            dc.DrawEllipse(_stars, null, p, 2.8 * 12 / aspect, .6);
-        }
-        dc.PushTransform(_drift);
-        var haze = new RadialGradientBrush(ColorOf("38FFE2FE"), ColorOf("00FFE2FE"));
-        dc.DrawEllipse(haze, null, new Point(518, 85), 95, 6);
-        dc.DrawEllipse(haze, null, new Point(725, 65), 74, 4);
-        for (int i = 0; i < 17; i++)
-            dc.DrawEllipse(_sparkle, null, new Point(619 + 11 * Math.Sin(i * 3.7), 155 + i * 1.65), 2 + i % 5, .55);
-        dc.Pop();
-        dc.PushTransform(new RotateTransform(-21, 820, -10));
-        dc.PushTransform(_meteor);
-        dc.DrawLine(new Pen(new LinearGradientBrush(Colors.White, Colors.Transparent, 0), 1.3),
-            new Point(820, -10), new Point(897, -10));
-        dc.Pop();
-        dc.Pop();
-        dc.Pop();
-        dc.Pop();
-        if (origin < 0)
-        {
-            var shadow = new LinearGradientBrush(ColorOf("ED100F26"), ColorOf("00100F26"), 0);
-            shadow.GradientStops.Add(new GradientStop(ColorOf("A3100F26"), .36));
-            dc.DrawRectangle(shadow, null, new Rect(0, 0, ActualWidth * .7, ActualHeight));
-        }
-        dc.Pop();
-    }
-
-    private static DrawingGroup DrawScene(int palette, double aspect)
-    {
-        Color Tone(string hex)
-        {
-            Color c = ColorOf(hex);
-            if (palette == 0 || hex.Length != 6 || hex == "100F26")
-                return c;
-            var (r, g, b) = ((double)c.R, (double)c.G, (double)c.B);
-            return palette switch
-            {
-                1 => Color.FromRgb((byte)g, (byte)(b * .88 + g * .12), (byte)(b * .66 + r * .34)),
-                2 => Color.FromRgb((byte)(r * .47 + b * .53), (byte)(g * .85 + r * .15), (byte)(g * .5 + r * .5)),
-                3 => Color.FromRgb((byte)(r * .3 + g * .7), (byte)(g * .55 + b * .45), (byte)b),
-                _ => Color.FromRgb((byte)(r * .61 + b * .39), (byte)g, (byte)(b * .78 + r * .22))
-            };
-        }
-        LinearGradientBrush Fade(string a, string b) => new(Tone(a), Tone(b), 90);
-
         var scene = new DrawingGroup();
-        var random = new Random(77);
         using (var dc = scene.Open())
         {
-            var sky = Fade("100E33", "FA739B");
-            sky.GradientStops.Add(new GradientStop(Tone("6237AB"), .36));
-            sky.GradientStops.Add(new GradientStop(Tone("FF9496"), .68));
-            dc.DrawRectangle(sky, null, new Rect(0, 0, 800, 224));
-            dc.DrawEllipse(new RadialGradientBrush(ColorOf("FFFFBF91"), Colors.Transparent),
-                null, new Point(619, 119), 191, 148);
-            for (int i = 0; i < 165; i++)
+            var random = new Random(72);
+            dc.DrawEllipse(new RadialGradientBrush(Tint("CC6F3CFF"), Tint("004116B9")), null, new Point(), 290, 240);
+            for (int i = 0; i < 550; i++)
             {
-                double x = random.Next(280, 800), y = random.Next(110);
-                double r = random.NextDouble() * .8 + .18;
-                dc.DrawEllipse(Ink(i % 4 == 0 ? "EEEEFF" : "80FFE7FE"), null, new Point(x, y), r, r);
-            }
-
-            dc.DrawEllipse(Fade("FFFDEC", "FFCD9A"), null, new Point(619, 88), 43 / aspect, 43);
-            for (int i = 0; i < 26; i++)
-            {
-                int x = random.Next(370, 800), y = random.Next(80, 131);
-                dc.DrawEllipse(Ink("36FFB4CF"), null, new Point(x, y), random.Next(10, 70), random.NextDouble() * 1.6);
-            }
-
-            void Ridge(string top, string bottom, int trees, params int[] points)
-            {
-                var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
-                using (var pen = geometry.Open())
+                double x = random.Next(-560, 350), y = random.Next(-225, 230);
+                double radius = .29 + Math.Pow(random.NextDouble(), 6) * .95;
+                dc.DrawEllipse(i % 4 == 0 ? Brushes.White : Brushes.MediumPurple, null, new Point(x,y), radius, radius);
+                if (i % 47 == 0)
                 {
-                    pen.BeginFigure(new Point(0, 230), true, true);
-                    double noise = 0;
-                    for (int x = 0; x <= 800; x += 2)
-                    {
-                        double step = (points.Length - 1) * x / 800d;
-                        int k = Math.Min(points.Length - 2, (int)step);
-                        noise = noise * .8 + random.NextDouble() * 3 - 1.5;
-                        double y = points[k] + (points[k + 1] - points[k]) * (step - k) + noise;
-                        pen.LineTo(new Point(x, y), false, false);
-                        if (trees == 0 || random.Next(3) != 0)
-                            continue;
-                        double h = random.Next(4, trees);
-                        for (int side = -1; side <= 1; side += 2)
-                        {
-                            for (int i = 0; i < 3; i++)
-                            {
-                                int level = side < 0 ? i : 2 - i;
-                                double w = side * h * (.17 - level * .035) / aspect;
-                                double t = y - h * (.04 + level * .23);
-                                if (side > 0)
-                                    pen.LineTo(new Point(x + w * .42, t - .29 * h), false, false);
-                                pen.LineTo(new Point(x + w, t), false, false);
-                                if (side < 0)
-                                    pen.LineTo(new Point(x + w * .42, t - .29 * h), false, false);
-                            }
-                            if (side < 0)
-                                pen.LineTo(new Point(x, y - h), false, false);
-                        }
-                        pen.LineTo(new Point(x + 1, y), false, false);
-                    }
-                    pen.LineTo(new Point(800, 230), false, false);
+                    var shine = new Pen(Brushes.Lavender, .7);
+                    dc.DrawLine(shine, new Point(x-3,y), new Point(x+3,y));
+                    dc.DrawLine(shine, new Point(x,y-4), new Point(x,y+4));
                 }
-                dc.DrawGeometry(Fade(top, bottom), null, geometry);
             }
 
-            Ridge("A45ABA", "FFA19B", 0, 110,109,106,95,103,91,80,101,71,95,108,119,101,115,84,93,65);
-            Ridge("5B3998", "BE6FBC", 0, 106,107,122,78,89,95,101,108,97,117,126,142,128,124,104,79,103);
-            Ridge("35236F", "8952B0", 9, 100,105,90,120,123,131,110,124,111,128,139,150,158,149,139,117,112);
+            dc.PushTransform(new RotateTransform(-26));
+            var ice = new LinearGradientBrush(new GradientStopCollection {
+                new(Tint("6855FF"),0), new(Tint("9C83FF"),.19), new(Tint("FFF2FF"),.39),
+                new(Tint("F5A4FF"),.65), new(Tint("9982FF"),.86), new(Tint("89DEFF"),1)
+            }, new Point(0,0), new Point(1,0));
 
-            dc.DrawRectangle(Fade("FFA4A7", "372268"), null, new Rect(0, 153, 800, 71));
-            for (int i = 0; i < 230; i++)
+            void Rings(bool front)
             {
-                double y = random.Next(154, 224);
-                double x = i % 2 == 0 ? random.Next(400, 800) : 619 + (random.NextDouble() - .5) * (y - 128);
-                dc.DrawEllipse(Ink(Math.Abs(x - 619) < 31 ? "99FFDBB8" : "55A364B6"), null,
-                    new Point(x, y), random.Next(2, 15), random.NextDouble() * .8);
+                dc.PushClip(new RectangleGeometry(new Rect(-270,front ? 0 : -90,540,90)));
+                for (int i = 0; i < 100; i++)
+                {
+                    double r = 110 + i * 1.28;
+                    if (i is > 53 and < 62 or > 85 and < 94) continue;
+                    dc.PushOpacity((i < 30 ? .25 : .8) * (.12 + random.NextDouble() * .82));
+                    dc.DrawEllipse(null, new Pen(ice, i == 52 ? 2 : .65), new Point(), r, r * .195);
+                    dc.Pop();
+                }
+                dc.Pop();
             }
-            Ridge("35205F", "231A4A", 22, 80,85,85,100,95,120,145,147,155,161,170,185,206,191,163,149,133);
-            Ridge("191333", "0D0B21", 48, 80,90,94,120,130,145,161,174,188,199,221,246,260,240,215,194,164);
-            var shade = new LinearGradientBrush(ColorOf("100F26"), ColorOf("00100F26"), 0);
-            shade.GradientStops.Add(new GradientStop(ColorOf("FF100F26"), .15));
-            shade.GradientStops.Add(new GradientStop(ColorOf("9A21173B"), .49));
-            shade.GradientStops.Add(new GradientStop(ColorOf("00100F26"), .71));
-            dc.DrawRectangle(shade, null, new Rect(0, 0, 800, 224));
+
+            Rings(false);
+            var globe = new RadialGradientBrush {
+                Center = new Point(.32,.77), GradientOrigin = new Point(.26,.79), RadiusX=.78, RadiusY=.8,
+                GradientStops = new GradientStopCollection {
+                    new(Tint("12102F"),0), new(Tint("24154D"),.47), new(Tint("6430BF"),.72),
+                    new(Tint("AF76FF"),.91), new(Tint("E6FBFF"),1)
+                }
+            };
+            dc.DrawEllipse(globe, new Pen(ice,1.3), new Point(), 91,91);
+            dc.PushClip(new EllipseGeometry(new Point(),91,91));
+            for (int i = 0; i < 120; i++)
+            {
+                double y = random.NextDouble()*185-92;
+                dc.PushOpacity(random.NextDouble()*.075);
+                dc.DrawEllipse(null,new Pen(i%2==0 ? Brushes.White : Brushes.Black,random.NextDouble()*4),
+                    new Point(0,y-19),108,19);
+                dc.Pop();
+            }
+            dc.Pop();
+            Rings(true);
+            dc.Pop();
+            dc.DrawEllipse(new LinearGradientBrush(Tint("DFFBFF"),Tint("322296"),135),null,new Point(-139,-72),10,10);
+            dc.DrawEllipse(new LinearGradientBrush(Tint("FCBFFF"),Tint("3B1A7F"),135),null,new Point(86,91),17,17);
         }
         scene.Freeze();
         return scene;
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var bounds = new Rect(RenderSize);
+        dc.PushClip(new RectangleGeometry(bounds, CornerRadius, CornerRadius));
+        dc.DrawRectangle(new LinearGradientBrush(Tint("16122D"),Tint("17193F"),25),null,bounds);
+        double scale = Math.Min(ActualHeight / 262, ActualWidth / 515);
+        dc.PushTransform(new TranslateTransform(ActualWidth * .755, ActualHeight * .48));
+        dc.PushTransform(new ScaleTransform(scale,scale));
+        dc.PushTransform(_float);
+        dc.DrawImage(Orbit, new Rect(-565,-230,920,460));
+        dc.Pop();
+        dc.PushTransform(new RotateTransform(56,-104,-65));
+        dc.PushTransform(_meteor);
+        var tail = new LinearGradientBrush(Tint("00C7AFFF"),Tint("FFF5FF"),90);
+        dc.DrawRectangle(tail,null,new Rect(-105,-65,1.6,86));
+        dc.DrawEllipse(Brushes.White,null,new Point(-104,21),1.8,1.8);
+        dc.Pop();
+        dc.Pop();
+        dc.Pop();
+        dc.Pop();
+        dc.DrawRectangle(new LinearGradientBrush(new GradientStopCollection {
+            new(Tint("15112E"),0),new(Tint("E615112E"),.30),new(Tint("0015112E"),.65)
+        },new Point(),new Point(1,0)),null,bounds);
+        dc.Pop();
     }
 }

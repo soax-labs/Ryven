@@ -3,18 +3,18 @@
     <SolidColorBrush x:Key="NewTextEditorForeground" Color="White" />
     <SolidColorBrush x:Key="NewTextEditorLink" Color="#3A9CEA" />
     <!-- Ryven brand surfaces -->
-    <SolidColorBrush x:Key="RyvenWindowBackgroundBrush" Color="#0F0C15" />
+    <SolidColorBrush x:Key="RyvenWindowBackgroundBrush" Color="#101119" />
     <!-- overrides WPF UI's stock #202020 so every window without Mica gets the Ryven background -->
-    <Color x:Key="ApplicationBackgroundColor">#0F0C15</Color>
-    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#0F0C15" />
+    <Color x:Key="ApplicationBackgroundColor">#101119</Color>
+    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#101119" />
     <LinearGradientBrush x:Key="RyvenSidebarBrush" StartPoint="0,0" EndPoint="0.4,1">
-        <GradientStop Offset="0" Color="#2A1350" />
-        <GradientStop Offset="0.55" Color="#160F22" />
-        <GradientStop Offset="1" Color="#110D18" />
+        <GradientStop Offset="0" Color="#191929" />
+        <GradientStop Offset="0.55" Color="#151622" />
+        <GradientStop Offset="1" Color="#13141E" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="RyvenFooterBrush" Color="#130F1A" />
-    <SolidColorBrush x:Key="RyvenDividerBrush" Color="#2A2135" />
-    <SolidColorBrush x:Key="RyvenChipBrush" Color="#1C1527" />
-    <SolidColorBrush x:Key="RyvenChipBorderBrush" Color="#34264A" />
+    <SolidColorBrush x:Key="RyvenFooterBrush" Color="#151622" />
+    <SolidColorBrush x:Key="RyvenDividerBrush" Color="#2B2D40" />
+    <SolidColorBrush x:Key="RyvenChipBrush" Color="#1A1C2A" />
+    <SolidColorBrush x:Key="RyvenChipBorderBrush" Color="#2D3044" />
     <BitmapImage x:Key="RyvenWordmark" UriSource="pack://application:,,,/Resources/WordmarkDark.png" />
 </ResourceDictionary>

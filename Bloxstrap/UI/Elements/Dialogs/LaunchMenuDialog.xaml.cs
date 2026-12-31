@@ -42,7 +42,10 @@ namespace Bloxstrap.UI.Elements.Dialogs
             InitializeComponent();
 
             if (App.Settings.Prop.ShowNewsfeed)
+            {
+                Width = MinWidth = 536 + 308 + 28;
                 LoadNews();
+            }
 
             var settings = App.Settings.Prop;
             string fps = settings.FramerateCap switch

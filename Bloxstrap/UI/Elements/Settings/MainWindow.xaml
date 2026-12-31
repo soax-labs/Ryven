@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:art="clr-namespace:Bloxstrap.UI.Elements.Controls"
              xmlns:pages="clr-namespace:Bloxstrap.UI.Elements.Settings.Pages"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
@@ -11,7 +12,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance dmodels:MainWindowViewModel, IsDesignTimeCreatable=True}"
              Title="{x:Static resources:Strings.Menu_Title}"
-             MinWidth="960"
+             ResizeMode="CanResize" MinWidth="960"
              Width="1140" MinHeight="540" PreviewKeyDown="WindowKeyDown"
              Height="744"
              Background="{DynamicResource RyvenWindowBackgroundBrush}"
@@ -25,7 +26,7 @@
         <Style x:Key="RailItem" TargetType="{x:Type ui:NavigationItem}">
             <EventSetter Event="MouseEnter" Handler="TileHover"/>
             <EventSetter Event="MouseLeave" Handler="TileHover"/>
-            <Setter Property="Width" Value="188" />
+            <Setter Property="Width" Value="198" />
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="Cursor" Value="Hand" />
             <!-- the label lives in the template, so name the tile for screen readers -->
@@ -39,13 +40,13 @@
                         <StackPanel>
                         <Border x:Name="Divider" Height="1" Background="{DynamicResource RyvenDividerBrush}" Margin="10,7,10,8" Visibility="Collapsed"/>
                         <Grid>
-                        <Border x:Name="Tile" Padding="12,8" CornerRadius="10" Background="Transparent">
+                        <Border x:Name="Tile" Padding="14,9" CornerRadius="8" Background="Transparent">
                             <DockPanel>
                                 <ui:SymbolIcon x:Name="Glyph" Symbol="{TemplateBinding Icon}" FontSize="20" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="Label" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
                             </DockPanel>
                         </Border>
-                        <Border x:Name="Marker" Visibility="Collapsed" Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        <Border x:Name="Marker" Visibility="Collapsed" Width="3" Height="22" CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                         </Grid>
                         </StackPanel>
                         <ControlTemplate.Triggers>
@@ -64,7 +65,7 @@
                                 <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="Tile" Property="Background">
                                     <Setter.Value>
-                                        <SolidColorBrush Opacity="0.28" Color="{DynamicResource SystemAccentColorPrimary}" />
+                                        <SolidColorBrush Opacity="0.36" Color="{DynamicResource SystemAccentColorPrimary}" />
                                     </Setter.Value>
                                 </Setter>
                                 <Setter TargetName="Glyph" Property="Filled" Value="True" />
@@ -82,7 +83,7 @@
     <!-- painted here because WPF UI forces the window itself to #202020 when Mica is off -->
     <Grid Background="{DynamicResource RyvenWindowBackgroundBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="226" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -99,7 +100,7 @@
             Appearance="Success" Icon="CheckmarkCircle32" Timeout="3000" Margin="200,0,200,20" Grid.ColumnSpan="2" Panel.ZIndex="9" />
 
         <!-- the rail carries the brand, so the title bar is just drag space and window buttons -->
-        <ui:TitleBar Padding="8" x:Name="RootTitleBar" Grid.Column="1" VerticalAlignment="Top" Panel.ZIndex="5" ForceShutdown="False" MinimizeToTray="False" UseSnapLayout="True" ShowHelp="False" Title="" />
+        <ui:TitleBar Padding="8" x:Name="RootTitleBar" Grid.Column="1" VerticalAlignment="Top" Panel.ZIndex="5" ForceShutdown="False" MinimizeToTray="False" UseSnapLayout="True" ShowMaximize="True" CanMaximize="True" ShowHelp="False" Title="" />
 
         <!-- icon rail -->
         <Border x:Name="RootGrid" Grid.Column="0" Background="{DynamicResource RyvenSidebarBrush}" BorderBrush="{DynamicResource RyvenDividerBrush}" BorderThickness="0,0,1,0">
@@ -108,9 +109,13 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <StackPanel Margin="14,20,14,12">
-                    <Image Source="{DynamicResource RyvenWordmark}" HorizontalAlignment="Left" Width="121" Margin="6,4,0,19" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ryven"/>
-                    <ui:TextBox x:Name="PageSearch" Icon="Search32" PlaceholderText="Search   Ctrl+K" ToolTip="Search for a page or feature. Press Enter to open, Esc to clear, or Alt+1 through Alt+0 to jump to a page."
+                <StackPanel Margin="14,22,14,16">
+                    <DockPanel Margin="6,2,6,21">
+                        <TextBlock DockPanel.Dock="Right" Text="2.0" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        <Image Source="{DynamicResource RyvenWordmark}" HorizontalAlignment="Left" Width="132" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ryven"/>
+                    </DockPanel>
+                    <ui:TextBox x:Name="PageSearch" Icon="Search32" PlaceholderText="Find a page    Ctrl+K" ToolTip="Search for a page or feature. Press Enter to open, Esc to clear, or Alt+1 through Alt+0 to jump to a page."
                                 AutomationProperties.Name="Find settings page" TextChanged="FilterPages" />
                     <TextBlock x:Name="NoPages" Margin="6,10,0,0" Visibility="Collapsed" Text="No matching pages" />
                 </StackPanel>
@@ -155,23 +160,24 @@
         </Border>
 
         <!-- page content, with the save controls docked under it on the right -->
-        <Grid Grid.Column="1" Margin="28,38,12,0">
+        <Grid Grid.Column="1" Margin="30,36,14,0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <ui:Breadcrumb Grid.Row="0" Margin="0,0,0,14" FontSize="27" FontWeight="SemiBold" Navigation="{Binding ElementName=RootNavigation}" />
+            <ui:Breadcrumb Grid.Row="0" Margin="0,0,0,18" FontSize="26" FontWeight="SemiBold" Navigation="{Binding ElementName=RootNavigation}" />
             <Frame x:Name="RootFrame" Grid.Row="1" />
 
-            <Border x:Name="RootStatusBar" Grid.Row="2" Margin="0,12,16,16" Padding="16,10,10,10" CornerRadius="12" Background="{DynamicResource RyvenChipBrush}" BorderBrush="{DynamicResource RyvenChipBorderBrush}" BorderThickness="1">
+            <Border x:Name="RootStatusBar" Grid.Row="2" Margin="0,8,16,0" Padding="0,14,0,16" BorderBrush="{DynamicResource RyvenDividerBrush}" BorderThickness="0,1,0,0">
                 <DockPanel>
-                    <ui:Button x:Name="SaveButton" DockPanel.Dock="Right" Margin="6,0,0,0" MinWidth="96" ToolTip="Ctrl+S" AutomationProperties.AcceleratorKey="Ctrl+S" Content="{x:Static resources:Strings.Menu_Save}" Appearance="Primary" Command="{Binding SaveSettingsCommand, Mode=OneWay}" />
+                    <ui:Button x:Name="SaveButton" DockPanel.Dock="Right" Margin="6,0,0,0" MinWidth="112" Padding="16,8" ToolTip="Ctrl+S" AutomationProperties.AcceleratorKey="Ctrl+S" Content="{x:Static resources:Strings.Menu_Save}" Appearance="Primary" Command="{Binding SaveSettingsCommand, Mode=OneWay}" />
                     <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Content="{x:Static resources:Strings.Common_Close}" Command="{Binding CloseWindowCommand, Mode=OneWay}" />
                     <ui:ToggleSwitch VerticalAlignment="Center" AutomationProperties.Name="{x:Static resources:Strings.Menu_TestMode}" IsChecked="{Binding TestModeEnabled, Mode=TwoWay}" />
                     <TextBlock Margin="10,0,12,0" Text="{x:Static resources:Strings.Menu_TestMode}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </DockPanel>
             </Border>
         </Grid>
+        <art:NewYear x:Name="Celebration" Grid.ColumnSpan="2" Panel.ZIndex="4"/>
     </Grid>
 </base:WpfUiWindow>

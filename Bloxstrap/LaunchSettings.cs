@@ -32,6 +32,9 @@ namespace Bloxstrap
 
         public LaunchFlag UpgradeFlag               { get; } = new("upgrade");
         
+        public LaunchFlag MultiFlag { get; } = new("multi");
+        public bool MultiEnabled => MultiFlag.Active || App.Settings.Prop.MultiInstanceEnabled;
+
         public LaunchFlag PlayerFlag                { get; } = new("player");
         
         public LaunchFlag StudioFlag                { get; } = new("studio");

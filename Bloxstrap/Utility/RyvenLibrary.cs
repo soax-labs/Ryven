@@ -90,6 +90,52 @@ namespace Bloxstrap.Utility
         public static async Task<string> DownloadCursor(CursorKind kind, LibraryCursor cursor)
         {
             string dir = CursorDirectory(kind, cursor.Id);
+            if (CursorPicks.All.Contains(cursor))
+            {
+                if (kind.FileNames.All(file => File.Exists(Path.Combine(dir, file))))
+                    return dir;
+
+                using Stream stream = cursor.Preview.StartsWith("pack:", StringComparison.Ordinal)
+                    ? System.Windows.Application.GetResourceStream(new Uri(cursor.Preview)).Stream
+                    : await App.HttpClient.GetStreamAsync(cursor.Preview);
+                using var data = new MemoryStream();
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await stream.ReadAsync(buffer)) != 0)
+                {
+                    if (data.Length + read > 5 * 1024 * 1024)
+                        throw new InvalidDataException("Cursor exceeds 5 MB.");
+                    data.Write(buffer, 0, read);
+                }
+                data.Position = 0;
+                if (data.Length < 24 || !data.GetBuffer().AsSpan(0, 4).SequenceEqual(PngHeader))
+                    throw new InvalidDataException("Expected a PNG cursor.");
+
+                var header = data.GetBuffer();
+                if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(16)) > 2048 ||
+                    System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(20)) > 2048)
+                    throw new InvalidDataException("Cursor dimensions exceed 2048 pixels.");
+
+                using var source = new Bitmap(data);
+                // These tiny markers have large transparent margins in the source decals.
+                int markerSize = cursor.Id switch
+                {
+                    "dev-110929983011583" => 6,
+                    "dev-133327056329798" => 10,
+                    "dev-123771138482715" or "dev-11240089295" or "dev-8440411092" => 16,
+                    _ => 0
+                };
+                using var marker = markerSize > 0 ? Trim(source) : null;
+                // Keep the original canvas for off-centre artwork like Pizza Cross.
+                var options = new CursorOptions(markerSize > 0 ? markerSize : 32, .5, .5, cursor.Id == "orbit-ghost");
+                Directory.CreateDirectory(dir);
+                foreach (string file in kind.FileNames)
+                {
+                    using var rendered = RenderCursor(kind, marker ?? source, options, file == "ArrowFarCursor.png");
+                    rendered.Save(Path.Combine(dir, file), ImageFormat.Png);
+                }
+                return dir;
+            }
 
             foreach (string fileName in kind.FileNames)
             {

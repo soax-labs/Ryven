@@ -17,6 +17,14 @@
 
 ## Features
 
+- **Orbit** brings a Rust home screen, game shortcuts and a local New Year countdown. Classic menu opens the WPF launcher.
+- **Cursor collections** include four bundled designs and 48 picks from [cursors.dev](https://cursors.dev/#browse) with creator credits. The site supplies online previews and downloads. Choose Gothic Cursors, Crosshairs, Hearts or Glow in the library.
+
+- **Instances** opens another Player window, measures CPU and memory, and lets you focus, minimize, restore, arrange or close individual windows. Start with all Players closed. Use Launch new instance for each window or save Multi-instance in Ryven settings for browser launches. Separate windows do not isolate Roblox sign-ins or guarantee simultaneous gameplay. Discord displays one tracked session.
+- **Player versions** lets you pin a Windows build from WEAO. Choose Automatic to resume updates. Older builds can miss fixes or stop working.
+- **FPS targets** range up to 3,000. A requested target may be ignored by Roblox.
+- **Launcher updates** check the installer against GitHub’s SHA-256 digest, including cached downloads. A missing or mismatched digest stops automatic installation.
+
 - **Home** opens Player, Studio and the server browser. Save graphics presets and link a game URL or place ID to start it with your preferred setup.
 - **Game shortcuts** apply to online Player launches with a matching place ID. Graphics overrides require Fast Flag management. In-game teleports and opaque share links do not switch presets.
 - **Cursor editor** keeps named local imports with color, size, click point and pixel-art controls. Local images stay out of shared configurations.
@@ -41,7 +49,7 @@ Grab the latest `Ryven-vX.Y.Z.exe` from the [releases page](https://github.com/s
 
 ## Building from source
 
-Requires Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Requires Windows, [Rust and Cargo](https://rustup.rs/) with the MSVC C++ build tools, and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```
 git config --global core.longpaths true

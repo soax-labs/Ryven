@@ -8,7 +8,8 @@ namespace Bloxstrap
 {
     public class Watcher : IDisposable
     {
-        private readonly InterProcessLock _lock = new("Watcher");
+        private readonly InterProcessLock _lock;
+        private readonly InterProcessLock? _presence;
 
         private readonly WatcherData? _watcherData;
         
@@ -21,12 +22,6 @@ namespace Bloxstrap
         public Watcher()
         {
             const string LOG_IDENT = "Watcher";
-
-            if (!_lock.IsAcquired)
-            {
-                App.Logger.WriteLine(LOG_IDENT, "Watcher instance already exists");
-                return;
-            }
 
             string? watcherDataArg = App.LaunchSettings.WatcherFlag.Data;
 
@@ -52,6 +47,11 @@ namespace Bloxstrap
             if (_watcherData is null)
                 throw new Exception("Watcher data is invalid");
 
+            _lock = new InterProcessLock($"Watcher-{_watcherData.ProcessId}");
+            if (!_lock.IsAcquired)
+                return;
+            App.Logger.WriteLine(LOG_IDENT, $"Tracking Player PID {_watcherData.ProcessId}");
+
             if (App.Settings.Prop.EnableActivityTracking)
             {
                 ActivityWatcher = new(_watcherData.LogFile);
@@ -67,7 +67,11 @@ namespace Bloxstrap
                 }
 
                 if (App.Settings.Prop.UseDiscordRichPresence)
-                    RichPresence = new(ActivityWatcher);
+                {
+                    _presence = new InterProcessLock("DiscordPresence");
+                    if (_presence.IsAcquired)
+                        RichPresence = new(ActivityWatcher);
+                }
             }
 
             _notifyIcon = new(this);
@@ -110,9 +114,26 @@ namespace Bloxstrap
 
             ActivityWatcher?.Start();
 
-            while (Utilities.GetProcessesSafe().Any(x => x.Id == _watcherData.ProcessId))
-                await Task.Delay(1000);
-
+            while (true)
+            {
+                try
+                {
+                    using var player = Process.GetProcessById(_watcherData.ProcessId);
+                    if (player.ProcessName != App.RobloxPlayerAppName)
+                        break;
+                    await player.WaitForExitAsync();
+                    break;
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                {
+                    break;
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    // Fall back to PID checks if Windows denies synchronization access.
+                    await Task.Delay(2000);
+                }
+            }
             if (_watcherData.AutoclosePids is not null)
             {
                 foreach (int pid in _watcherData.AutoclosePids)
@@ -120,7 +141,8 @@ namespace Bloxstrap
             }
 
             // put the frame rate back if Roblox saved a different one on exit, so it sticks for any launch
-            Bloxstrap.Utility.RobloxFramerate.Apply();
+            if (!MultiInstance.Running())
+                Bloxstrap.Utility.RobloxFramerate.Apply();
 
             if (App.LaunchSettings.TestModeFlag.Active)
                 Process.Start(Paths.Process, "-settings -testmode");

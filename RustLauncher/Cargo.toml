@@ -1,0 +1,17 @@
+[package]
+name="ryven-home"
+version="2.0.0"
+edition="2021"
+
+[dependencies]
+eframe={version="0.31.1",default-features=false,features=["default_fonts","glow"]}
+chrono="0.4"
+image={version="0.25",default-features=false,features=["png"]}
+
+[profile.release]
+opt-level=2
+strip=true
+
+[[bin]]
+name="ryven-winter"
+path="src/main.rs"

@@ -1,4 +1,4 @@
-<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.LibraryPage"
+﻿<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.LibraryPage"
            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
            xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -128,6 +128,13 @@
                 <ui:TextBox x:Name="LibrarySearch" Icon="Search32" PlaceholderText="Name or creator   Ctrl+F"
                             AutomationProperties.Name="Search library" TextChanged="FilterChanged" />
             </DockPanel>
+            <WrapPanel Margin="0,8,0,0">
+                <ui:Button Content="Gothic Cursors" Tag="Gothic" Click="PickStyle" Margin="0,0,6,0"/>
+                <ui:Button Content="Crosshairs" Tag="Cross" Click="PickStyle" Margin="0,0,6,0"/>
+                <ui:Button Content="Hearts" Tag="Heart" Click="PickStyle" Margin="0,0,6,0"/>
+                <ui:Button Content="Glow" Tag="Glow" Click="PickStyle" Margin="0,0,6,0"/>
+                <ui:Button Content="cursors.dev" Tag="cursors.dev" Click="PickStyle"/>
+            </WrapPanel>
             <DockPanel Margin="0,8,0,0">
                 <ui:Button DockPanel.Dock="Right" Icon="ArrowImport24" Content="Import config" Command="{Binding ImportConfigCommand}"
                            ToolTip="Load a .ryven file" />

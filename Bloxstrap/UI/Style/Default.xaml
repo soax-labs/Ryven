@@ -13,9 +13,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="#FAF7FF" x:Name="Surface" CornerRadius="12" Padding="21,12">
+                    <Border Background="#FAF7FF" x:Name="Surface" CornerRadius="24" Padding="24,13">
                         <StackPanel Orientation="Horizontal">
-                            <Path Fill="#50209A" Data="M0,1 Q0,-1 2,0 L12,6 Q14,7 12,8 L2,14 Q0,15 0,13Z" VerticalAlignment="Center"/>
+                            <Path Fill="#6C2DD8" Data="M0,1 Q0,-1 2,0 L12,6 Q14,7 12,8 L2,14 Q0,15 0,13Z" VerticalAlignment="Center"/>
                             <ContentPresenter Margin="10,0,0,0"/>
                         </StackPanel>
                     </Border>

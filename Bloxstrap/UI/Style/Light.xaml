@@ -3,17 +3,17 @@
     <SolidColorBrush x:Key="NewTextEditorForeground" Color="Black" />
     <SolidColorBrush x:Key="NewTextEditorLink" Color="Blue" />
     <!-- Ryven brand surfaces -->
-    <SolidColorBrush x:Key="RyvenWindowBackgroundBrush" Color="#FAF8FD" />
-    <Color x:Key="ApplicationBackgroundColor">#FAF8FD</Color>
-    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#FAF8FD" />
+    <SolidColorBrush x:Key="RyvenWindowBackgroundBrush" Color="#F7F8FE" />
+    <Color x:Key="ApplicationBackgroundColor">#F7F8FE</Color>
+    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#F7F8FE" />
     <LinearGradientBrush x:Key="RyvenSidebarBrush" StartPoint="0,0" EndPoint="0.4,1">
-        <GradientStop Offset="0" Color="#E6D8FB" />
-        <GradientStop Offset="0.55" Color="#F2ECFB" />
-        <GradientStop Offset="1" Color="#F5F2FA" />
+        <GradientStop Offset="0" Color="#ECEBFF" />
+        <GradientStop Offset="0.55" Color="#F0F1FD" />
+        <GradientStop Offset="1" Color="#EDEFF8" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="RyvenFooterBrush" Color="#F2EEF7" />
-    <SolidColorBrush x:Key="RyvenDividerBrush" Color="#E0D8EA" />
+    <SolidColorBrush x:Key="RyvenFooterBrush" Color="#EFF1FC" />
+    <SolidColorBrush x:Key="RyvenDividerBrush" Color="#DBDEF0" />
     <SolidColorBrush x:Key="RyvenChipBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="RyvenChipBorderBrush" Color="#DCCDF3" />
+    <SolidColorBrush x:Key="RyvenChipBorderBrush" Color="#DCE0F1" />
     <BitmapImage x:Key="RyvenWordmark" UriSource="pack://application:,,,/Resources/WordmarkLight.png" />
 </ResourceDictionary>

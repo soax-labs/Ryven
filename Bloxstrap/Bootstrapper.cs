@@ -246,7 +246,7 @@ namespace Bloxstrap
                 AppData.DistributionStateManager.Load();
             }
 
-            if (!IsStudioLaunch && App.Settings.Prop.MultiInstanceEnabled && Utility.MultiInstance.Running())
+            if (!IsStudioLaunch && App.LaunchSettings.MultiEnabled && Utility.MultiInstance.Running())
             {
                 if (!App.LaunchSettings.NoLaunchFlag.Active && !_cancelTokenSource.IsCancellationRequested)
                 {
@@ -598,12 +598,12 @@ namespace Bloxstrap
 
             if (!IsStudioLaunch)
             {
-                if (App.Settings.Prop.MultiInstanceEnabled && !Utility.MultiInstance.Prepare())
+                if (App.LaunchSettings.MultiEnabled && !Utility.MultiInstance.Prepare())
                 {
                     Frontend.ShowMessageBox("Close all Roblox windows and launch again through Ryven to start multi-instance mode.", MessageBoxImage.Warning);
                     return;
                 }
-                if (!App.Settings.Prop.MultiInstanceEnabled || !Utility.MultiInstance.Running())
+                if (!App.LaunchSettings.MultiEnabled || !Utility.MultiInstance.Running())
                     Bloxstrap.Utility.RobloxFramerate.Apply(_gameProfile?.FramerateCap);
             }
 
@@ -611,7 +611,7 @@ namespace Bloxstrap
             {
                 FileName = AppData.ExecutablePath,
                 // An empty launch can be forwarded to the existing Player instead of opening a window.
-                Arguments = !IsStudioLaunch && App.Settings.Prop.MultiInstanceEnabled && string.IsNullOrWhiteSpace(_launchCommandLine)
+                Arguments = !IsStudioLaunch && App.LaunchSettings.MultiEnabled && string.IsNullOrWhiteSpace(_launchCommandLine)
                     ? "-app" : _launchCommandLine,
                 WorkingDirectory = AppData.Directory
             };
@@ -637,21 +637,21 @@ namespace Bloxstrap
             if (!Directory.Exists(rbxLogDir))
                 Directory.CreateDirectory(rbxLogDir);
 
-            var logWatcher = new FileSystemWatcher()
+            using var logWatcher = new FileSystemWatcher()
             {
                 Path = rbxLogDir,
-                Filter = "*.log",
-                EnableRaisingEvents = true
+                Filter = IsStudioLaunch ? "*.log" : "*_Player_*.log"
             };
 
-            var logCreatedEvent = new AutoResetEvent(false);
+            var logCreatedEvent = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
             logWatcher.Created += (_, e) =>
             {
-                logWatcher.EnableRaisingEvents = false;
-                logFileName = e.FullPath;
-                logCreatedEvent.Set();
+                if (e.FullPath.Contains("_CrashHandler_", StringComparison.OrdinalIgnoreCase))
+                    return;
+                logCreatedEvent.TrySetResult(e.FullPath);
             };
+            logWatcher.EnableRaisingEvents = true;
 
             // v2.2.0 - byfron will trip if we keep a process handle open for over a minute, so we're doing this now
             try
@@ -666,14 +666,25 @@ namespace Bloxstrap
             }
             catch (Exception)
             {
-                // attempt a reinstall on next launch
-                File.Delete(AppData.ExecutablePath);
+                // A launch failure can be transient. Never delete a shared Player executable.
+                if (IsStudioLaunch || !Utility.MultiInstance.Running())
+                    File.Delete(AppData.ExecutablePath);
                 throw;
             }
 
             App.Logger.WriteLine(LOG_IDENT, $"Started Roblox (PID {_appPid}), waiting for log file");
 
-            logCreatedEvent.WaitOne(TimeSpan.FromSeconds(15));
+            if (logCreatedEvent.Task.Wait(TimeSpan.FromSeconds(15)))
+                logFileName = logCreatedEvent.Task.Result;
+            logWatcher.EnableRaisingEvents = false;
+
+            if (!IsStudioLaunch && App.LaunchSettings.MultiEnabled && !Utility.MultiInstance.WaitForWindow(_appPid))
+            {
+                string message = $"Player {_appPid} did not open a window within 30 seconds or exited early. Check the account and game link, then try Launch new instance from Instances.";
+                App.Logger.WriteLine(LOG_IDENT, message);
+                Frontend.ShowMessageBox(message, MessageBoxImage.Warning);
+                return;
+            }
 
             if (String.IsNullOrEmpty(logFileName))
             {
@@ -722,9 +733,8 @@ namespace Bloxstrap
                     autoclosePids.Add(pid);
             }
 
-            if (App.Settings.Prop.EnableActivityTracking || App.LaunchSettings.TestModeFlag.Active || autoclosePids.Any() || _gameProfile?.FramerateCap > 0)
+            if (App.LaunchSettings.MultiEnabled || App.Settings.Prop.EnableActivityTracking || App.LaunchSettings.TestModeFlag.Active || autoclosePids.Any() || _gameProfile?.FramerateCap > 0)
             {
-                using var ipl = new InterProcessLock("Watcher", TimeSpan.FromSeconds(5));
 
                 var watcherData = new WatcherData 
                 { 
@@ -740,8 +750,7 @@ namespace Bloxstrap
                 if (App.LaunchSettings.TestModeFlag.Active)
                     args += " -testmode";
 
-                if (ipl.IsAcquired)
-                    Process.Start(Paths.Process, args);
+                Process.Start(Paths.Process, args);
             }
 
             // allow for window to show, since the log is created pretty far beforehand
@@ -869,9 +878,11 @@ namespace Bloxstrap
 
                 App.Logger.WriteLine(LOG_IDENT, $"Downloading {releaseInfo.TagName}...");
                 
-                if (!File.Exists(downloadLocation))
+                if (asset.Digest is null)
+                    throw new InvalidDataException("Missing GitHub update checksum.");
+                if (!File.Exists(downloadLocation) || !asset.Matches(downloadLocation))
                 {
-                    var response = await App.HttpClient.GetAsync(asset.BrowserDownloadUrl);
+                    using var response = await App.HttpClient.GetAsync(asset.BrowserDownloadUrl, HttpCompletionOption.ResponseHeadersRead);
                     response.EnsureSuccessStatusCode();
 
                     // download to a temp name first so a failed download never gets reused as the update
@@ -880,6 +891,11 @@ namespace Bloxstrap
                     await using (var fileStream = new FileStream(partialLocation, FileMode.Create, FileAccess.Write))
                         await response.Content.CopyToAsync(fileStream);
 
+                    if (!asset.Matches(partialLocation))
+                    {
+                        File.Delete(partialLocation);
+                        throw new InvalidDataException("Update checksum mismatch. The installer was not run.");
+                    }
                     File.Move(partialLocation, downloadLocation, true);
                 }
 #endif

@@ -21,14 +21,19 @@
             <ui:ToggleSwitch IsChecked="{Binding MultiInstanceEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <StackPanel Margin="0,10,0,12"><TextBlock FontWeight="SemiBold" Text="Roblox Player version"/><TextBlock TextWrapping="Wrap" Margin="0,4,0,8" Text="Save and relaunch to switch. Pinning pauses Player updates and may miss security fixes. Roblox can reject older builds. Choose Automatic to resume updates."/>
-            <StackPanel HorizontalAlignment="Left">
-                <ComboBox x:Name="Versions" Width="295" DisplayMemberPath="Value" SelectedValuePath="Key"
-                          AutomationProperties.Name="Roblox Player version" SelectionChanged="SelectVersion" />
-                <Button x:Name="Refresh" Margin="0,6,0,0" Click="RefreshVersions" Content="Load versions from WEAO" />
-                <TextBlock x:Name="VersionStatus" TextWrapping="Wrap" Width="295" />
+        <Border Margin="0,10,0,4" Padding="18" CornerRadius="12" Background="{DynamicResource RyvenChipBrush}" BorderBrush="{DynamicResource RyvenChipBorderBrush}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" FontSize="17" Text="Roblox Player version"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,5,0,14" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Text="Save and relaunch to switch builds. A pinned version may miss security fixes or stop working. Choose Automatic to resume updates."/>
+                <WrapPanel>
+                    <ComboBox x:Name="Versions" Width="295" DisplayMemberPath="Value" SelectedValuePath="Key"
+                              AutomationProperties.Name="Roblox Player version" SelectionChanged="SelectVersion" />
+                    <ui:Button x:Name="Refresh" Margin="10,0,0,0" Click="RefreshVersions" Content="Load versions from WEAO" />
+                </WrapPanel>
+                <TextBlock x:Name="VersionStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
-        </StackPanel>
+        </Border>
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Title}"
             Description="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Description}">

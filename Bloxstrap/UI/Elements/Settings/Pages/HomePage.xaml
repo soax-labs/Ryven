@@ -13,17 +13,16 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Card" CornerRadius="14" Padding="15,17" Background="{DynamicResource RyvenChipBrush}"
-                                BorderBrush="{DynamicResource RyvenChipBorderBrush}" BorderThickness="1">
+                        <Border x:Name="Card" CornerRadius="10" Padding="12,6" Background="Transparent">
                             <DockPanel>
-                                <Path DockPanel.Dock="Right" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.5"
+                                <Path DockPanel.Dock="Right" Stroke="{TemplateBinding Foreground}" Opacity=".76" StrokeThickness="1.5"
                                       Data="M0,0 L5,5 L0,10" VerticalAlignment="Center"/>
                                 <ContentPresenter VerticalAlignment="Center"/>
                             </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <Setter TargetName="Card" Property="Background" Value="#188E7CF4"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Card" Property="Opacity" Value=".72"/>
@@ -35,56 +34,70 @@
         </Style>
     </ui:UiPage.Resources>
     <StackPanel Margin="0,0,16,16">
-        <Grid Height="224">
+        <Grid Height="272">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="252"/>
+            </Grid.ColumnDefinitions>
             <art:Horizon x:Name="LandscapeView" IsHitTestVisible="False"/>
-            <StackPanel Margin="30,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
-                <TextBlock Text="Roblox Player" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                <TextBlock x:Name="Summary" Foreground="#E6DCFF" Margin="1,6,0,26" FontSize="14"/>
-                <StackPanel Orientation="Horizontal">
-                    <Button Style="{StaticResource PlayAction}" Content="Play Roblox" Click="Play"/>
-                    <ui:Button Icon="Globe24" Content="Find server" Click="Servers" Margin="10,0,0,0" Padding="14,12" Background="#FF332A50" Foreground="White"/>
-                    <ui:Button Content="Studio" Click="Studio" Margin="10,0,0,0" Padding="14,12" Background="#FF332A50" Foreground="White"/>
-                </StackPanel>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="26,0,0,0">
+                <TextBlock Text="Roblox Player" Foreground="White" FontSize="33" FontWeight="Bold"/>
+                <TextBlock x:Name="Summary" Foreground="#E0D8FF" Margin="1,7,0,25" FontSize="14"
+                           MaxWidth="234" TextWrapping="Wrap" MaxHeight="58" TextTrimming="CharacterEllipsis"/>
+                <Button Style="{StaticResource PlayAction}" MouseEnter="TileHover" MouseLeave="TileHover" Content="Play Roblox" Click="Play"/>
+                <Button Style="{StaticResource Shortcut}" Click="Servers" Foreground="White" HorizontalAlignment="Left" Margin="-4,7,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                        <ui:SymbolIcon Symbol="Globe24" FontSize="17" Foreground="White"/>
+                        <TextBlock Margin="8,0,10,0" Text="Find a server" Foreground="White" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
+            <Border Grid.Column="2" Background="{DynamicResource RyvenChipBrush}" CornerRadius="16"
+                    BorderThickness="1" BorderBrush="{DynamicResource RyvenChipBorderBrush}" Padding="6">
+                <UniformGrid x:Name="Actions" Columns="1">
+                    <Button Style="{StaticResource Shortcut}" Click="Instances" AutomationProperties.Name="Instances">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Window24" FontSize="22" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="14,0,0,0">
+                                <TextBlock Text="Instances" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Manage open windows" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Shortcut}" Click="Studio" AutomationProperties.Name="Roblox Studio">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="WrenchScrewdriver24" FontSize="22" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="14,0,0,0">
+                                <TextBlock Text="Roblox Studio" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Open the editor" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Shortcut}" Click="Graphics" AutomationProperties.Name="Graphics">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Sparkle24" FontSize="22" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="14,0,0,0">
+                                <TextBlock Text="Graphics" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Presets and FPS" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Shortcut}" Click="Library" AutomationProperties.Name="Library">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Library24" FontSize="22" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Margin="14,0,0,0">
+                                <TextBlock Text="Library" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Text="Cursors and themes" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </Border>
         </Grid>
-        <UniformGrid Columns="3" Margin="0,14,0,0">
-            <Button Style="{StaticResource Shortcut}" Click="Graphics" Margin="0" AutomationProperties.Name="Graphics">
-                <StackPanel Orientation="Horizontal">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="#24B795FF">
-                        <ui:SymbolIcon Symbol="Sparkle24" FontSize="21" Foreground="#B795FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="11,0,0,0">
-                        <TextBlock Text="Graphics" FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="Quality and FPS" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource Shortcut}" Click="Library" Margin="12,0" AutomationProperties.Name="Library">
-                <StackPanel Orientation="Horizontal">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="#2472DACA">
-                        <ui:SymbolIcon Symbol="Library24" FontSize="21" Foreground="#72DACA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="11,0,0,0">
-                        <TextBlock Text="Library" FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="Cursors and themes" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource Shortcut}" Click="Diagnostics" Margin="0" AutomationProperties.Name="Diagnostics">
-                <StackPanel Orientation="Horizontal">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="#24FFAE87">
-                        <ui:SymbolIcon Symbol="WrenchScrewdriver24" FontSize="21" Foreground="#FFAE87" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="11,0,0,0">
-                        <TextBlock Text="Diagnostics" FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="Health and repair" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-            </Button>
-        </UniformGrid>
-        <DockPanel Margin="2,22,2,12">
+        <DockPanel Margin="2,26,2,12">
             <ui:Button DockPanel.Dock="Right" x:Name="Add" Content="+  Add game" Click="AddGame" Visibility="Collapsed"/>
-            <TextBlock FontSize="20" VerticalAlignment="Center" FontWeight="SemiBold" Text="My games"/>
+            <TextBlock FontSize="20" VerticalAlignment="Center" FontWeight="SemiBold" Text="Game shortcuts"/>
         </DockPanel>
         <Border CornerRadius="16" Padding="20,18" Background="{DynamicResource RyvenChipBrush}"
                 BorderThickness="1" BorderBrush="{DynamicResource RyvenChipBorderBrush}">
@@ -101,7 +114,7 @@
                         </Border>
                     </Grid>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Give each game its own setup"/>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Set up your first shortcut"/>
                         <TextBlock x:Name="EmptyTip" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
@@ -138,9 +151,10 @@
                 </ItemsControl>
             </StackPanel>
         </Border>
-        <DockPanel Margin="2,18,2,0">
+        <DockPanel Margin="2,20,2,0">
+            <ui:Button DockPanel.Dock="Left" Icon="Pulse24" Appearance="Transparent" Content="Diagnostics" Click="Diagnostics"/>
             <ui:ToggleSwitch DockPanel.Dock="Right" x:Name="Motion" Checked="MotionChanged" Unchecked="MotionChanged" AutomationProperties.Name="Reduce motion"/>
-            <TextBlock Text="Reduce motion" VerticalAlignment="Center"/>
+            <TextBlock Text="Reduce motion" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center"/>
         </DockPanel>
     </StackPanel>
 </ui:UiPage>

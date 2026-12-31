@@ -6,6 +6,23 @@ namespace Bloxstrap.UI.Utility;
 
 internal static class Motion
 {
+    // Rasterize detailed layers once so only particles and transforms change each frame.
+    internal static ImageSource Raster(DrawingGroup source,int width,int height,int x,int y,int density)
+    {
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.PushTransform(new TranslateTransform(x,y));
+            dc.DrawDrawing(source);
+            dc.Pop();
+        }
+        var image = new System.Windows.Media.Imaging.RenderTargetBitmap(width*density,height*density,
+            96*density,96*density,PixelFormats.Pbgra32);
+        image.Render(visual);
+        image.Freeze();
+        return image;
+    }
+
     private static bool Enabled => SystemParameters.ClientAreaAnimation && !App.Settings.Prop.ReduceMotion;
 
     private static DoubleAnimation Ease(double from, double to, int ms) =>
