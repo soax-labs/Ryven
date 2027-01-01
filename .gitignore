@@ -356,3 +356,16 @@ MigrationBackup/
 !.dev.vars.example
 .env*
 !.env.example
+
+# Local credentials, signing material and diagnostic exports
+*.pfx
+*.p12
+*.pem
+*.key
+*.dmp
+*.ryven
+secrets.json
+credentials.json
+*.secrets.*
+__pycache__/
+.venv/

@@ -1,56 +1,28 @@
-name: Bug Report
-description: Report a problem you're having
+name: Bug report
+description: Report a reproducible problem with Ryven
+title: "[Bug] "
 body:
   - type: markdown
     attributes:
       value: |
-        > [!IMPORTANT]
-        > Bloxstrap isn't actively maintained anymore. We might not get to your report unless it may be important (like if it's about a feature breaking). Sorry about that.
-        > If your problem keeps happening, it can typically be fixed by [reinstalling](https://bloxstraplabs.com/wiki/help/uninstalling-bloxstrap/).
-        ### **Instructions**
-        - Before you open this report, please [check the Wiki first](https://bloxstraplabs.com/wiki/help). Most common problems will be addressed here.
-        - Also, don't open a report if it's in the [currently known issues](https://github.com/bloxstraplabs/bloxstrap/issues/5779). Common problems will be mentioned here too.
-        - Make sure you are using the [latest version of Bloxstrap](https://github.com/bloxstraplabs/bloxstrap/releases/latest). Your report won't be valid if you aren't.
-        - If you're finding that some feature is missing, it's probably because of a recent update. Check the [latest version's release notes](https://github.com/bloxstraplabs/bloxstrap/releases/latest).
-        - Your report will be closed if it's lazily made and has too little detail.
-  - type: checkboxes
-    id: terms
-    attributes:
-      label: I have...
-      options:
-        - label: I have read the instructions, and I didn't find a solution in any of the links above.
-          required: true
-        - label: I am using the latest version of Bloxstrap.
-          required: true
+        Check the [latest release](https://github.com/soax-labs/Ryven/releases/latest) and [open issues](https://github.com/soax-labs/Ryven/issues) first. For security issues, [report privately](https://github.com/soax-labs/Ryven/security/advisories/new).
+        **This form is public.** Remove usernames, file paths, invite links, tokens and cookies. Never attach full logs or settings files.
   - type: input
     id: version
     attributes:
-      label: Bloxstrap Version
-      description: "What version of Bloxstrap are you using? Find it in the 'About' section of the Settings"
-      placeholder: "v1.0.0 (for example)"
+      label: Ryven and Windows versions
+      placeholder: Ryven 2.1.0 on Windows 11
     validations:
       required: true
   - type: textarea
-    id: what-happened
+    id: repro
     attributes:
-      label: What problem did you encounter?
-      description: Provide a good description of the problem you're having. Screenshots too please.
+      label: How can we reproduce it?
+      description: Include what you expected, what actually happened and any relevant settings.
     validations:
       required: true
   - type: textarea
-    id: repro-steps
+    id: evidence
     attributes:
-      label: How do you reproduce the problem?
-      description: Write down steps to cause the problem, from start to finish, if you can.
-      placeholder: |
-        1. Go to '...'
-        2. Click on '...'
-        3. Scroll down to '...'
-        4. See error
-  - type: textarea
-    id: log
-    attributes:
-      label: Bloxstrap Log
-      description: If you're getting a 'Bloxstrap Exception' error, upload your log file here. Open it, then select all (Ctrl+A), then copy and paste here. Otherwise, leave it empty.
-      value: "N/A"
-      render: text
+      label: Redacted error text or screenshot
+      description: Share only the relevant excerpt after checking it for private information.

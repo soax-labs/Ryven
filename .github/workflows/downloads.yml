@@ -1,0 +1,42 @@
+name: Installer downloads
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency: installer-downloads
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Test report calculations
+        run: python3 -m unittest discover -s Scripts -p test_downloads.py
+      - name: Record public Windows release counters
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/download-history; then
+            git fetch --depth=1 origin refs/heads/download-history
+            git worktree add --detach report FETCH_HEAD
+          else
+            git worktree add --orphan -b download-history report
+          fi
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            python3 Scripts/downloads.py report "$latest"
+          cd report
+          cat README.md >> "$GITHUB_STEP_SUMMARY"
+          git add README.md history.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update installer downloads"
+            git push origin HEAD:refs/heads/download-history
+          fi

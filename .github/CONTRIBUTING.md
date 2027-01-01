@@ -6,7 +6,7 @@ Thanks for wanting to help. Bug reports, ideas and pull requests are all welcome
 
 1. Make sure you're on the [latest release](https://github.com/soax-labs/Ryven/releases/latest). Ryven updates itself when you launch Roblox.
 2. Search the [open issues](https://github.com/soax-labs/Ryven/issues) to see if someone already reported it.
-3. Open a new issue with the **Bug report** template and attach your latest log. You'll find it in `%LocalAppData%\Ryven\Logs`.
+3. Open a new issue with the **Bug report** template and include only the relevant, redacted error lines. Remove tokens, private URLs, usernames and local paths. Logs are in `%LocalAppData%\Ryven\Logs`.
 
 Security problems are different: don't open a public issue. Follow the [security policy](SECURITY.md) instead.
 
@@ -24,7 +24,7 @@ Cursors, fonts and themes live in the `library` folder and are listed in `librar
 
 ## Working on the code
 
-You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+You need Windows, Rust with Cargo, MSVC C++ build tools and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```
 git config --global core.longpaths true
@@ -33,7 +33,7 @@ cd Ryven
 dotnet build
 ```
 
-The project is C# and WPF. Most of the code is still in the `Bloxstrap` folder from the fork. Some things to keep in mind:
+The launcher uses Rust and egui alongside C# and WPF. Most of the code is still in the `Bloxstrap` folder from the fork. Some things to keep in mind:
 
 - Match the style of the code around your change, and keep pull requests to one thing each.
 - Anything users see should be plain and short. Write "Couldn't load servers, check your connection" rather than "Error 0x80004005".
