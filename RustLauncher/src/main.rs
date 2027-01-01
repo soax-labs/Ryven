@@ -416,7 +416,13 @@ impl eframe::App for Home {
                         self.finish(ctx, *code);
                     }
                 }
-                text(&p, at(2., base + 130.), "Ryven  2.0.0", 14., DIM);
+                text(
+                    &p,
+                    at(2., base + 130.),
+                    concat!("Ryven  ", env!("CARGO_PKG_VERSION")),
+                    14.,
+                    DIM,
+                );
                 if ui
                     .put(
                         box_at(w - 120., base + 115., 120., 30.),

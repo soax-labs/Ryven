@@ -111,7 +111,7 @@
                 </Grid.RowDefinitions>
                 <StackPanel Margin="14,22,14,16">
                     <DockPanel Margin="6,2,6,21">
-                        <TextBlock DockPanel.Dock="Right" Text="2.0" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
+                        <TextBlock DockPanel.Dock="Right" Text="2.1" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                         <Image Source="{DynamicResource RyvenWordmark}" HorizontalAlignment="Left" Width="132" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ryven"/>
                     </DockPanel>

@@ -15,9 +15,9 @@
         <ui:TitleBar Padding="8" ShowMinimize="False" ShowMaximize="False" CanMaximize="False" Title="Ryven" />
 
         <StackPanel Margin="20,4,20,20">
-            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Join the new Ryven server" />
+            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Join the Ryven Discord?" />
             <TextBlock Margin="0,6,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                       Text="Get help, share your .ryven setups, report bugs and hear about new versions first." />
+                       Text="Get updates, report bugs and ask for help. Continue in your browser to approve joining the server. Joining is optional. You can also join later from About." />
 
             <Button Margin="0,18,0,0" Padding="0,9" HorizontalAlignment="Stretch" Cursor="Hand" Click="Join_Click" Foreground="White" FontWeight="SemiBold" Content="Join the Discord">
                 <Button.Template>
@@ -34,7 +34,7 @@
                 </Button.Template>
             </Button>
 
-            <ui:Button Margin="0,8,0,0" HorizontalAlignment="Stretch" Content="Not now" Click="NotNow_Click" />
+            <ui:Button Margin="0,8,0,0" HorizontalAlignment="Stretch" Content="Skip" Click="NotNow_Click" />
         </StackPanel>
     </StackPanel>
 </base:WpfUiWindow>

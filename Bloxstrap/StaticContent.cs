@@ -16,7 +16,16 @@ namespace Bloxstrap
         // TODO: replace with Ryven's own Roblox group
         public const string RobloxGroupURL = "https://www.roblox.com/communities/32380007/Corestrap";
 
-        public const string DiscordURL = "https://discord.gg/raJBnFbeqf";
+        public static readonly string DiscordURL = DiscordJoinUrl(typeof(StaticContent).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .Cast<System.Reflection.AssemblyMetadataAttribute>()
+            .FirstOrDefault(x => x.Key == "DiscordOrigin")?.Value);
+
+        internal static string DiscordJoinUrl(string? origin) =>
+            Uri.TryCreate(origin, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps
+            && url.UserInfo == "" && url.AbsolutePath == "/" && url.Query == "" && url.Fragment == ""
+                ? new Uri(url, "/join").AbsoluteUri
+                : "https://discord.gg/raJBnFbeqf";
 
         public const string DownloadURL = $"{WebsiteBase}/releases/latest";
 

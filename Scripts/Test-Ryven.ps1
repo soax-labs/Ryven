@@ -2,6 +2,12 @@
 param([string]$AssemblyPath = "$PSScriptRoot/../Bloxstrap/bin/Release/net10.0-windows/Ryven.dll")
 $ErrorActionPreference='Stop'
 $assembly=[Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $AssemblyPath).Path)
+$joinUrl=$assembly.GetType('Bloxstrap.StaticContent',$true).GetMethod('DiscordJoinUrl',[Reflection.BindingFlags]'Static,NonPublic')
+foreach ($origin in @('', 'http://example.com', 'https://user@example.com', 'https://example.com/path', 'https://example.com/?secret=value')) {
+ if ($joinUrl.Invoke($null,@($origin)) -ne 'https://discord.gg/raJBnFbeqf') {throw 'Unsafe Discord origin'}
+}
+if ($joinUrl.Invoke($null,@('https://bot.example.org/')) -ne 'https://bot.example.org/join') {throw 'Discord join URL'}
+'Discord HTTPS origin and invite fallback passed'
 $lib=$assembly.GetType('Bloxstrap.Utility.RyvenLibrary',$true)
 $picks=$assembly.GetType('Bloxstrap.Utility.CursorPicks',$true).GetField('All','NonPublic,Static').GetValue($null)
 if(($picks.Id | Sort-Object -Unique).Count -ne $picks.Count){throw 'Duplicate curated cursor IDs'}

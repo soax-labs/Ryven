@@ -7,7 +7,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
     /// </summary>
     public partial class DiscordInviteDialog
     {
-        public const string InviteUrl = StaticContent.DiscordURL;
+        public static string InviteUrl => StaticContent.DiscordURL;
 
         public DiscordInviteDialog()
         {

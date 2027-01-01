@@ -17,6 +17,7 @@
 
 ## Features
 
+- **Connected** offers an optional Discord invite at first launch and from About. Join the server and press Verify in #verify within 30 minutes to unlock member channels. Use /help for commands. See the [bot documentation](DiscordBot/README.md) for hosting details.
 - **Orbit** brings a Rust home screen, game shortcuts and a local New Year countdown. Classic menu opens the WPF launcher.
 - **Cursor collections** include four bundled designs and 48 picks from [cursors.dev](https://cursors.dev/#browse) with creator credits. The site supplies online previews and downloads. Choose Gothic Cursors, Crosshairs, Hearts or Glow in the library.
 
