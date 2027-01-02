@@ -1,11 +1,11 @@
 # Ryven · Windows downloads
 
-Snapshot for **2027-01-01 UTC** · [Latest release](https://github.com/soax-labs/Ryven/releases/latest) · [Daily data](history.json)
+Snapshot for **2027-01-02 UTC** · [Latest release](https://github.com/soax-labs/Ryven/releases/latest) · [Daily data](history.json)
 
 | Release | Downloads | Last 7 days | Last 30 days |
 | :-- | --: | --: | --: |
-| **All releases** | 62 | — | — |
-| [v2.1.0](https://github.com/soax-labs/Ryven/releases/tag/v2.1.0) · Latest | 4 | — | — |
+| **All releases** | 65 | — | — |
+| [v2.1.0](https://github.com/soax-labs/Ryven/releases/tag/v2.1.0) · Latest | 7 | — | — |
 | [v2.0.0](https://github.com/soax-labs/Ryven/releases/tag/v2.0.0) | 9 | — | — |
 | [v1.11.1](https://github.com/soax-labs/Ryven/releases/tag/v1.11.1) | 4 | — | — |
 | [v1.11.0](https://github.com/soax-labs/Ryven/releases/tag/v1.11.0) | 3 | — | — |
